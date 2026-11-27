@@ -185,6 +185,11 @@ textarea.input{min-height:96px;resize:vertical}
 .inv-vars button{padding:6px 10px;border-radius:99px;background:var(--bg);font-size:12.5px;font-weight:700;color:var(--ink2);box-shadow:0 2px 0 #ddd7cc}
 .wa-prev{white-space:pre-wrap;background:#e7fbe0;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 .inv-banner{background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.ag-ban{display:flex;gap:10px;align-items:flex-start;margin:0 16px 12px;padding:12px 14px;border-radius:14px;font-size:14px;font-weight:600;line-height:1.4;max-width:1068px}
+.ag-ban svg{flex:none;margin-top:1px}
+.ag-ban.bad{background:var(--bad-soft);color:var(--bad)}
+.ag-ban.warn{background:var(--warn-soft);color:#8a5600}
+@media (min-width:900px){.ag-ban{margin:0 auto 14px;width:calc(100% - 64px)}}
 .spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;margin:50px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 
@@ -451,6 +456,7 @@ async function api(action,p={},opt={}){
     const r = await rawCall({action, token:S.token, p});
     if(!r.ok){
       if(r.code==='AUTH'){ logoutLocal(); toast(r.error,1); throw new Error(r.error); }
+      if(r.code==='READONLY' && S.user && S.user.agency){ S.user.agency.readOnly=true; S.user.agency.message=r.error; S.user.agency.canCreate=false; }
       throw new Error(r.error||'Errore');
     }
     return r.data;
@@ -487,7 +493,6 @@ function route(){
     if(a==='new') return viewEventForm();
     if(a==='edit' && b) return viewEventForm(b);
     if(a==='users') return viewUsers();
-    if(a==='leads') return viewLeads();
     if(a==='invite') return viewInviteSettings();
     if(a==='me') return viewProfile();
     if(a==='my' && b) return viewMyEvent(b);
@@ -501,9 +506,17 @@ function route(){
 
 function nav(tab){
   const items = isAdmin()
-    ? [['events','#/','Eventi',I.cal],['invite','#/invite','Invito WhatsApp',I.wa],['users','#/users','Utenti',I.users],['leads','#/leads','Richieste',I.mail],['me','#/me','Profilo',I.user]]
+    ? [['events','#/','Eventi',I.cal],['invite','#/invite','Invito WhatsApp',I.wa],['users','#/users','Utenti',I.users],['me','#/me','Profilo',I.user]]
     : [['my','#/my','I miei eventi',I.cal],['me','#/me','Profilo',I.user]];
   return `<nav class="nav"><div class="brand"><div class="logo">${I.logo}</div>${brandName()}</div>${items.map(([k,h,l,i])=>`<a href="${h}" class="${tab===k?'on':''}">${i}<span>${l}</span></a>`).join('')}</nav>`;
+}
+/* stato dell'abbonamento dell'agenzia (sola lettura, scadenza, eventi residui) */
+function agencyBanner(){
+  const a=isAdmin()&&S.user.agency; if(!a) return '';
+  if(a.readOnly) return `<div class="ag-ban bad">${I.alert}<span>${esc(a.message)}</span></div>`;
+  if(a.days!==null && a.days!==undefined && a.days<=14) return `<div class="ag-ban warn">${I.alert}<span>Il tuo abbonamento scade ${a.days<=0?'oggi':'tra '+a.days+(a.days===1?' giorno':' giorni')} (${esc(fDay(a.expiry))}). Per rinnovare contatta Staff NOW: staffnow@checkfast.it</span></div>`;
+  if(a.isEvento && a.left<=1) return `<div class="ag-ban warn">${I.alert}<span>${a.left?'Ti resta 1 evento':'Hai usato tutti gli eventi'} del pacchetto. Per acquistarne altri contatta Staff NOW: staffnow@checkfast.it</span></div>`;
+  return '';
 }
 function shell({title, sub='', back='', right='', body='', tab='', fab=''}){
   $('#app').innerHTML = `
@@ -512,7 +525,7 @@ function shell({title, sub='', back='', right='', body='', tab='', fab=''}){
       <div class="top-t"><h1>${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>
       <div class="top-r">${right}</div>
     </header>
-    <main class="main" id="main">${body}</main>
+    ${agencyBanner()}<main class="main" id="main">${body}</main>
     ${fab}${nav(tab)}`;
 }
 const spinner = '<div class="spin"></div>';
@@ -649,7 +662,7 @@ function forgotSheet(){
 async function viewEvents(){
   shell({title:'Eventi', sub:'Ciao '+S.user.name.split(' ')[0], tab:'events', body:spinner,
     right:`<button class="icon-btn" onclick="viewEvents()" aria-label="Aggiorna">${I.refresh}</button>`,
-    fab:`<button class="fab" onclick="go('/new')">${I.plus}Nuovo evento</button>`});
+    fab:S.user.agency&&S.user.agency.canCreate===false?'':`<button class="fab" onclick="go('/new')">${I.plus}Nuovo evento</button>`});
   let d; try{ d=await api('events.list'); }catch(e){ $('#main').innerHTML='<div class="empty">Impossibile caricare gli eventi</div>'; return; }
   S.events=d; renderEvents();
 }
@@ -1103,7 +1116,7 @@ function downloadCsv(csv,name){
    ADMIN — UTENTI
    ========================================================= */
 async function viewUsers(){
-  shell({title:'Utenti', sub:'Account registrati all\'app', tab:'users', body:spinner});
+  shell({title:'Utenti', sub:'Admin della tua agenzia e staff dei tuoi eventi', tab:'users', body:spinner});
   let d; try{ d=await api('users.list'); }catch(e){ return; }
   S.users=d.users; renderUsers();
 }
@@ -1115,12 +1128,11 @@ function renderUsers(){
       <div class="av" style="${u.role==='admin'?'background:var(--ink);color:#fff':''}">${initials(u.name)}</div>
       <div class="row-main"><b>${esc(u.name)}</b><span>${esc(u.email)}</span><span class="meta">${u.lastLogin?'Ultimo accesso '+fDay(u.lastLogin.slice(0,10)):'Mai entrato'}${u.provider.includes('google')?' · Google':''}</span></div>
       <div class="row-act" style="flex-direction:column;align-items:flex-end;gap:6px">
-        <select class="input" style="padding:7px 10px;font-size:13px;width:auto" data-role="${u.id}" ${u.id===S.user.id?'disabled':''}><option value="hostess" ${u.role!=='admin'?'selected':''}>Staff</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select>
+        <span class="badge ${u.role==='admin'?'b-ink':'b-wait'}">${u.role==='admin'?'Admin':'Staff'}</span>
         <button class="link" style="font-size:12px" data-rc="${u.id}">Codice password</button>
         ${u.id!==S.user.id?`<button class="link" style="font-size:12px" data-act="${u.id}">${u.active?'Disattiva':'Riattiva'}</button>`:''}
       </div></div>`).join('')||'<div class="empty">Nessun utente</div>'}</div>`;
   const inp=$('#uQ'); inp.oninput=()=>{ S.uQ=inp.value; const p=inp.selectionStart; renderUsers(); const n=$('#uQ'); n.focus(); n.setSelectionRange(p,p); };
-  $$('[data-role]').forEach(s=>s.onchange=async()=>{ try{ await api('users.save',{id:s.dataset.role,role:s.value}); toast('Ruolo aggiornato'); const u=S.users.find(x=>x.id===s.dataset.role); u.role=s.value; renderUsers(); }catch(e){ renderUsers(); } });
   $$('[data-rc]').forEach(b=>b.onclick=()=>resetCodeSheet(b.dataset.rc));
   $$('[data-act]').forEach(b=>b.onclick=async()=>{ const u=S.users.find(x=>x.id===b.dataset.act); try{ await api('users.save',{id:u.id,active:!u.active}); u.active=!u.active; toast(u.active?'Account riattivato':'Account disattivato'); renderUsers(); }catch(e){} });
 }
