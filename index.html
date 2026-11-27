@@ -129,6 +129,7 @@ p{margin:0}
 .plan li{display:flex;gap:10px;align-items:flex-start}
 .plan li svg{width:20px;height:20px;flex:none;color:var(--ok);margin-top:2px}
 .plan .btn{margin-top:auto;width:100%}
+.contact.only-form .cinfo{display:none}
 .vat{text-align:center;color:var(--muted);font-size:14px;margin-top:22px}
 
 /* faq */
@@ -311,7 +312,7 @@ footer .wrap{display:grid;gap:22px}
   <div class="wrap">
     <div class="vframe"><video src="assets/staffnow-demo.mp4" poster="assets/video-poster.jpg" controls playsinline preload="none" aria-label="Video dimostrativo di Staff NOW"></video></div>
     <div>
-      <div class="kicker">Video dimostrativo · 2 min 36 s</div>
+      <div class="kicker">Video dimostrativo · 4 min</div>
       <h2>Guarda Staff NOW al lavoro</h2>
       <p class="lead" style="margin-top:16px">Il video segue un evento vero dall'inizio alla fine, vissuto sia dall'agenzia sia dalla hostess.</p>
       <ul class="vlist">
@@ -344,7 +345,7 @@ footer .wrap{display:grid;gap:22px}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Export presenze e ore lavorate</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Supporto via email</li>
         </ul>
-        <a class="btn dark" href="#contatti" data-plan="Evento">Richiedi il pacchetto Evento</a>
+        <a class="btn dark" href="#contatti" data-plan="Evento">Richiedi pacchetto</a>
       </div>
       <div class="plan best">
         <span class="badge">Il più scelto</span>
@@ -360,7 +361,7 @@ footer .wrap{display:grid;gap:22px}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Supporto prioritario via email e WhatsApp</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Disdici quando vuoi</li>
         </ul>
-        <a class="btn primary" href="#contatti" data-plan="Agenzia">Attiva il pacchetto Agenzia</a>
+        <a class="btn primary" href="#contatti" data-plan="Agenzia">Richiedi pacchetto</a>
       </div>
     </div>
     <p class="vat">Prezzi IVA esclusa.</p>
@@ -445,8 +446,11 @@ footer .wrap{display:grid;gap:22px}
   document.getElementById('yr').textContent = new Date().getFullYear();
 
   // pulsanti dei pacchetti: preselezionano il pacchetto nel modulo
+  // dopo il clic su un pacchetto la sezione contatti mostra solo il modulo (niente email, telefono e sito)
+  const contactSec = document.getElementById('contatti');
   document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click', () => {
     document.getElementById('planSel').value = a.dataset.plan;
+    contactSec.classList.add('only-form');
   }));
 
   const form = document.getElementById('leadForm'), msg = document.getElementById('formMsg');
