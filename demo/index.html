@@ -125,7 +125,12 @@ svg{width:20px;height:20px;flex:none}
 .input,select.input,textarea.input{width:100%;padding:13px 14px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-size:16px;outline:none;transition:border-color .15s}
 .input:focus{border-color:var(--ink)}
 textarea.input{min-height:96px;resize:vertical}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row2>*{min-width:0}
+/* date e orari: niente larghezza minima del browser (iPhone li allargava sovrapponendoli) */
+input[type=date].input,input[type=time].input{min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;min-height:50px;text-align:left;padding-right:10px}
+input[type=date].input::-webkit-date-and-time-value,input[type=time].input::-webkit-date-and-time-value{text-align:left;margin:0}
+@media (max-width:360px){input[type=date].input,input[type=time].input{font-size:15px;padding-left:10px;padding-right:6px}}
 .btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:14px;font-weight:800;font-size:15px;background:var(--ink);color:#fff;width:100%;position:relative;
   box-shadow:0 3px 0 rgba(0,0,0,.22),0 8px 18px rgba(20,33,61,.22);transition:transform .12s,box-shadow .12s,filter .12s}
 .btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
@@ -1765,6 +1770,9 @@ function installTriggers() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dailyJob') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('dailyJob').timeBased().everyDays(1).atHour(7).inTimezone(APP.TZ).create();
 }
+
+/** Verifica la geocodifica delle location (eseguila una volta dall'editor) */
+function verificaMappe() { Logger.log(JSON.stringify(geocode_('Fiera del Levante, Lungomare Starita, Bari'))); }
 
 /* ---------- adattamenti demo ---------- */
   photoOut_ = function(ph){ const o=pick_(ph); const u=files[ph.fileId]||''; o.thumb=u; o.full=u; o.link='#'; return o; };
