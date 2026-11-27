@@ -461,15 +461,36 @@ function setCfgRaw_(sh, key, val) {
  *  ENTRY POINTS
  * ============================================================ */
 function doGet(e) {
+  // ?app=1 → apre l'app direttamente dal link Apps Script (utile per test o se il sito non è raggiungibile)
+  if (e && e.parameter && e.parameter.app) {
+    // la pagina viene caricata come testo e montata via DOM (evita le modifiche di HtmlService al codice)
+    return HtmlService.createHtmlOutput(
+      '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#f4f2ee">' +
+      '<script>window.onerror=function(m,u,l,c){var p=document.createElement("pre");p.style.cssText="position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px;background:#fdecea;color:#900;font-size:11px;white-space:pre-wrap;z-index:99999";p.textContent="Errore: "+m+" ("+l+":"+c+")";document.documentElement.appendChild(p);};' +
+      'google.script.run.withSuccessHandler(function(h){' +
+        'var d=new DOMParser().parseFromString(h,"text/html");' +
+        'd.querySelectorAll("head style, head link").forEach(function(n){document.head.appendChild(document.importNode(n,true));});' +
+        'var sc=[].slice.call(d.querySelectorAll("script"));sc.forEach(function(n){n.parentNode.removeChild(n);});' +
+        'document.body.innerHTML=d.body.innerHTML;' +
+        'sc.forEach(function(n){var x=document.createElement("script");if(n.src){x.src=n.src;x.async=true;}else{x.text=n.textContent;}document.body.appendChild(x);});' +
+      '}).withFailureHandler(function(e){document.body.textContent="Errore di caricamento: "+(e&&e.message||e);}).appHtml();<\/script>' +
+      '</body></html>')
+      .setTitle(APP.NAME)
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
   let url = 'https://staffnow.checkfast.it/app/';
   try { url = cfg_('APP_URL') || url; } catch (err) {}
   return HtmlService.createHtmlOutput(
     '<div style="font-family:sans-serif;padding:40px;text-align:center"><h2>Staff NOW</h2>' +
     '<p><a href="' + url + '" target="_top" style="font-size:18px">Apri l\'app →</a></p></div>' +
-    '<script>try{window.top.location.href=' + JSON.stringify(url) + '}catch(e){}</script>')
+    '<script>try{window.top.location.href=' + JSON.stringify(url) + '}catch(e){}<\/script>')
     .setTitle(APP.NAME)
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
+
+/** HTML dell'app per l'apertura dal link Apps Script (?app=1) */
+function appHtml() { return HtmlService.createTemplateFromFile('Index').getRawContent(); }
 
 /** API via fetch (pagina ospitata fuori da Apps Script, es. Netlify) */
 function doPost(e) {
