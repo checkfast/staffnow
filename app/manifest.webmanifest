@@ -1,0 +1,15 @@
+{
+  "name": "StaffNOW",
+  "short_name": "StaffNOW",
+  "description": "Gestione staff per eventi: appello, arrivi, pause e fine turno",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#f4f2ee",
+  "theme_color": "#ff5a36",
+  "lang": "it",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
