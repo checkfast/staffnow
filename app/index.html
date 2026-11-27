@@ -1057,7 +1057,7 @@ function viewProfile(){
     </div>
     </div>
     <button class="btn danger" onclick="logout()">${I.logout}Esci</button>
-    <p class="hint" style="text-align:center;margin-top:18px">${esc(CONFIG.APP_NAME)} · With You Agency · info@withyouagency.it</p>`});
+    <p class="hint" style="text-align:center;margin-top:18px">${esc(CONFIG.APP_NAME)} · With You Agency · staffnow@checkfast.it</p>`});
   const save=async(ev,ok)=>{ ev.preventDefault(); const d=formData(ev.target); await withBtn(ev.target.querySelector('button'),async()=>{ try{ const r=await api('profile.save',d); S.user=r.user; store.set('sc_user',JSON.stringify(r.user)); toast(ok); viewProfile(); }catch(e){} }); };
   $('#pF').onsubmit=ev=>save(ev,'Profilo aggiornato');
   $('#pwF').onsubmit=ev=>save(ev,'Password aggiornata');
