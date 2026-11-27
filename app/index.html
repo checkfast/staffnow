@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Staff NOW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f2ee; --card:#ffffff; --ink:#14213d; --ink2:#2b3a5c; --muted:#6b7280; --line:#e7e3dc;
+  --accent:#ff5a36; --accent-soft:#fff0ec;
+  --ok:#12a150; --ok-soft:#e6f6ec; --warn:#e8930c; --warn-soft:#fdf3e1;
+  --bad:#d92d20; --bad-soft:#fdecea; --pause:#6d4bd8; --pause-soft:#efeafd; --wait:#94a3b8; --wait-soft:#f1f4f8;
+  --r:18px; --sh:0 1px 2px rgba(20,33,61,.05),0 6px 20px rgba(20,33,61,.06);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}
+svg{width:20px;height:20px;flex:none}
+.hide{display:none!important}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(12px + var(--safe-t)) 16px 12px;background:rgba(244,242,238,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.top h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top p{margin:1px 0 0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-t{flex:1;min-width:0}
+.top-r{display:flex;gap:6px}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--card);box-shadow:var(--sh);flex:none}
+.icon-btn:active{transform:scale(.96)}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--ink);display:grid;place-items:center;color:#fff;flex:none}
+.logo svg{width:22px;height:22px}
+
+/* ---------- layout ---------- */
+.main{padding:4px 16px calc(96px + var(--safe-b));max-width:1100px;margin:0 auto}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:8px 8px calc(8px + var(--safe-b));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.nav a{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px;text-decoration:none;color:var(--muted);font-size:11.5px;font-weight:600}
+.nav a.on{color:var(--ink)}
+.nav a.on svg{color:var(--accent)}
+.nav .brand{display:none}
+.section-t{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
+.section-t h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.section-t span{font-size:13px;color:var(--muted)}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.empty{text-align:center;color:var(--muted);padding:40px 20px;background:var(--card);border-radius:var(--r);border:1.5px dashed var(--line)}
+.empty svg{width:34px;height:34px;color:#c8c2b7;margin-bottom:8px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.ev-card{display:block;text-decoration:none;position:relative;overflow:hidden}
+.ev-card:active{transform:scale(.99)}
+.ev-date{display:flex;align-items:center;gap:12px}
+.cal{width:52px;height:56px;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.cal b{font-size:21px;line-height:1;font-weight:800}
+.cal small{font-size:11px;text-transform:uppercase;font-weight:700;color:var(--accent);letter-spacing:.06em;margin-top:3px}
+.ev-card h3{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+.ev-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;color:var(--muted);font-size:13px}
+.ev-meta span{display:inline-flex;align-items:center;gap:4px}
+.ev-meta svg{width:14px;height:14px}
+.ev-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.bar{height:6px;background:var(--bg);border-radius:9px;overflow:hidden;flex:1;margin:0 12px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.badge.live{background:var(--accent);color:#fff}
+.badge.live::before{content:'';width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.b-ok{background:var(--ok-soft);color:var(--ok)} .b-warn{background:var(--warn-soft);color:#b46d00}
+.b-bad{background:var(--bad-soft);color:var(--bad)} .b-pause{background:var(--pause-soft);color:var(--pause)}
+.b-wait{background:var(--wait-soft);color:#5b6b82} .b-ink{background:var(--ink);color:#fff}
+
+/* ---------- chips / tabs ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:99px;background:var(--card);box-shadow:var(--sh);font-size:13.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff}
+.chip small{opacity:.65;margin-left:4px;font-weight:700}
+.tabs{display:flex;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--sh);margin:14px 0 4px;position:sticky;top:calc(64px + var(--safe-t));z-index:10}
+.tabs button{flex:1;padding:9px 4px;border-radius:10px;font-weight:700;font-size:13.5px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px}
+.tabs button.on{background:var(--ink);color:#fff}
+.tabs button i{font-style:normal;font-size:11px;background:var(--accent);color:#fff;border-radius:99px;padding:0 6px;line-height:17px}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center;box-shadow:var(--sh)}
+.stat b{display:block;font-size:22px;font-weight:800;line-height:1.1}
+.stat span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stat.ok b{color:var(--ok)} .stat.pause b{color:var(--pause)} .stat.bad b{color:var(--bad)} .stat.wait b{color:#5b6b82}
+
+/* ---------- people rows ---------- */
+.list{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px;box-shadow:var(--sh);border-left:4px solid transparent}
+.row.st-presente{border-left-color:var(--ok)} .row.st-pausa{border-left-color:var(--pause)}
+.row.st-assente{border-left-color:var(--bad)} .row.st-uscito{border-left-color:var(--ink2)} .row.st-attesa{border-left-color:var(--line)}
+.av{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;background:var(--bg);color:var(--ink2)}
+.row-main{flex:1;min-width:0;cursor:pointer}
+.row-main b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-main>span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-main .meta{white-space:normal}
+.row-main .meta{color:var(--ink2);font-weight:600;margin-top:2px}
+.row-act{display:flex;gap:6px;align-items:center}
+.act{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--bg);color:var(--muted)}
+.act:active{transform:scale(.94)}
+.act.check.on{background:var(--ok);color:#fff}
+.act.brk.on{background:var(--pause);color:#fff}
+.act.brk:disabled{opacity:.35}
+.act svg{width:22px;height:22px}
+
+/* ---------- forms ---------- */
+.field{display:block;margin-bottom:12px}
+.field>span{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin:0 0 5px 2px}
+.input,select.input,textarea.input{width:100%;padding:13px 14px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-size:16px;outline:none;transition:border-color .15s}
+.input:focus{border-color:var(--ink)}
+textarea.input{min-height:96px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:14px;font-weight:800;font-size:15px;background:var(--ink);color:#fff;width:100%}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5}
+.btn.accent{background:var(--accent)}
+.btn.ok{background:var(--ok)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.danger{background:var(--bad-soft);color:var(--bad)}
+.btn.sm{padding:10px 14px;font-size:13.5px;border-radius:12px;width:auto}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns .btn{flex:1}
+.link{color:var(--accent);font-weight:700;font-size:14px;text-decoration:none;background:none}
+.check-line{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin:4px 0 14px}
+.check-line input{width:20px;height:20px;accent-color:var(--ink)}
+.hint{font-size:12.5px;color:var(--muted);margin:-4px 2px 12px}
+
+/* ---------- FAB ---------- */
+.fab{position:fixed;right:18px;bottom:calc(84px + var(--safe-b));z-index:25;height:56px;padding:0 20px;border-radius:18px;background:var(--accent);color:#fff;display:flex;align-items:center;gap:8px;font-weight:800;box-shadow:0 10px 28px rgba(255,90,54,.38)}
+.fab svg{width:22px;height:22px}
+
+/* ---------- bottom sheet ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(20,33,61,.45);z-index:60;opacity:0;transition:opacity .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--bg);border-radius:24px 24px 0 0;max-height:92vh;overflow-y:auto;padding:8px 18px calc(22px + var(--safe-b));transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.sheet.open{transform:none}.sheet-bg.open{opacity:1}
+.sheet .grab{width:42px;height:5px;border-radius:9px;background:#d6d0c5;margin:4px auto 12px}
+.sheet h3{margin:0 0 4px;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.sheet .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.sheet .card{box-shadow:none;border:1px solid var(--line)}
+.sheet .av{background:var(--card);box-shadow:var(--sh)}
+
+/* ---------- toast / loader ---------- */
+#toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translate(-50%,-140%);z-index:90;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:transform .25s,opacity .25s;max-width:92vw;text-align:center;opacity:0}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#toast.err{background:var(--bad)}
+#loader{position:fixed;top:0;left:0;height:3px;background:var(--accent);z-index:95;width:0;opacity:0;transition:width .4s,opacity .3s}
+#loader.on{opacity:1;width:70%}
+.spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;margin:50px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- photos ---------- */
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ph{aspect-ratio:1;border-radius:12px;overflow:hidden;background:#e8e4dc;position:relative;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph small{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upl{aspect-ratio:1;border-radius:12px;border:2px dashed #cfc8bc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;background:transparent}
+.upl svg{width:26px;height:26px}
+.lightbox img{width:100%;border-radius:14px;display:block;background:#ddd}
+
+/* ---------- notes ---------- */
+.note{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:var(--sh);border-left:4px solid var(--line)}
+.note.segnalazione{border-left-color:var(--bad);background:#fffafa}
+.note-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.note-h b{color:var(--ink);font-size:13.5px}
+.note-h>span:last-child{display:inline-flex;align-items:center;gap:4px;flex:none}
+.note p{margin:0;white-space:pre-wrap;word-break:break-word}
+.del{color:var(--muted);padding:4px}
+.del svg{width:16px;height:16px}
+.stars{display:flex;gap:4px}
+.stars button{color:#d9d3c8}
+.stars button.on{color:#f5a524}
+.stars svg{width:30px;height:30px}
+.stars.sm svg{width:14px;height:14px}
+
+/* ---------- hostess status card ---------- */
+.hero{background:var(--ink);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,54,.55),transparent 70%)}
+.hero h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em;position:relative}
+.hero .ev-meta{color:rgba(255,255,255,.75);position:relative}
+.hero a{color:#fff}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:14px;font-size:13.5px;position:relative}
+.kv dt{color:rgba(255,255,255,.6);font-weight:600}
+.kv dd{margin:0;font-weight:700}
+.status-card{margin-top:14px;text-align:center;padding:22px 16px}
+.big-btn{width:100%;padding:24px 16px;border-radius:22px;background:var(--accent);color:#fff;font-size:19px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 14px 30px rgba(255,90,54,.35)}
+.big-btn svg{width:34px;height:34px}
+.big-btn small{font-weight:600;opacity:.85;font-size:13px}
+.big-btn:active{transform:scale(.98)}
+:root{--in:#12a150;--in-soft:#e6f6ec;--out:#2563eb;--out-soft:#e8f0fe}
+.times{display:grid;gap:4px;margin-top:7px}
+.tl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;font-size:12.5px;line-height:1.25;font-weight:600;color:var(--muted)}
+.tl>*{white-space:nowrap}
+.tl svg{width:15px;height:15px;flex:none}
+.tl b{font-weight:800;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tl .k{display:inline-block;min-width:58px}
+.tl.br b{font-size:12.5px;letter-spacing:-.01em}
+.tl.in{color:var(--in)} .tl.out{color:var(--out)} .tl.br{color:var(--pause)} .tl.plan{color:#94a3b8}
+.tl .late{background:var(--warn-soft);color:#b46d00;font-weight:700;border-radius:6px;padding:1px 6px;font-size:11.5px}
+.tl small{font-size:11.5px;opacity:.8}
+.tbox{display:grid;gap:10px;text-align:left}
+.trow{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px}
+.trow .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:#fff}
+.trow .ico svg{width:24px;height:24px}
+.trow>div>span{display:block;font-size:12.5px;font-weight:700}
+.trow b{display:block;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.trow small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.trow.in{background:var(--in-soft);color:var(--in)}
+.trow.out{background:var(--out-soft);color:var(--out)}
+.trow.todo{background:var(--bg);color:#64748b}
+.trow.todo b{font-size:16px}
+.f-in>span{color:var(--in)!important} .f-in .input{border-color:#bfe6cd;background:#f6fcf8}
+.f-out>span{color:var(--out)!important} .f-out .input{border-color:#c7d8fb;background:#f6f9ff}
+.trow.pause{background:var(--pause-soft);color:var(--pause)}
+.brk-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--pause-soft);color:var(--pause);margin-bottom:6px}
+.brk-row>svg{width:20px;height:20px}
+.brk-row .bt span{display:block;font-size:11px;font-weight:700;opacity:.75;line-height:1.1}
+.brk-row .bt b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.brk-row .arr{opacity:.45;font-weight:800}
+.brk-row .dur{margin-left:auto;font-weight:800;font-size:12.5px;background:#fff;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.brk-row.live .bt.e b{animation:pulse 1.4s infinite}
+.brk-row .del{color:var(--pause);opacity:.7}
+.pause-btn{background:var(--pause)!important;color:#fff!important}
+.pause-btn.ghost{background:var(--pause-soft)!important;color:var(--pause)!important;box-shadow:none}
+.sw{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.sw:first-of-type{border-top:0}
+.sw input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:99px;background:#d6d0c5;position:relative;flex:none;transition:background .2s;cursor:pointer;margin:0}
+.sw input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked{background:var(--ok)}
+.sw input:checked::after{left:23px}
+.sw div{flex:1}
+.sw b{display:block;font-size:14.5px}
+.sw small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.perm-note{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin-top:12px;text-align:left}
+.perm-note svg{width:16px;height:16px;flex:none;margin-top:1px}
+.arr-ok{display:flex;align-items:center;gap:14px;text-align:left}
+.arr-ok .ico{width:54px;height:54px;border-radius:16px;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;flex:none}
+.arr-ok .ico svg{width:30px;height:30px}
+.arr-ok b{font-size:22px;font-weight:800;display:block;line-height:1.15}
+.arr-ok span{color:var(--muted);font-size:13px}
+
+/* ---------- login ---------- */
+.auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:32px 20px calc(32px + var(--safe-b));max-width:440px;margin:0 auto}
+.auth-head{text-align:center;margin-bottom:26px}
+.auth-head .logo{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;box-shadow:0 14px 30px rgba(20,33,61,.25)}
+.auth-head .logo svg{width:34px;height:34px}
+.auth-head h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.03em}
+.auth-head p{margin:4px 0 0;color:var(--muted)}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12.5px;font-weight:600;margin:18px 0}
+.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
+#gbtn{display:flex;justify-content:center;min-height:44px}
+
+.info-list{display:grid;gap:2px}
+.info-list a,.info-list div{display:flex;align-items:center;gap:12px;padding:12px 4px;text-decoration:none;border-bottom:1px solid var(--line);font-weight:600}
+.info-list svg{color:var(--muted)}
+.search{position:relative;margin-bottom:12px}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);width:18px;height:18px}
+.search input{padding-left:40px}
+.day-sel{margin-top:12px}
+
+/* ---------- desktop ---------- */
+@media (min-width: 900px){
+  body{padding-left:232px}
+  .nav{top:0;right:auto;width:232px;flex-direction:column;justify-content:flex-start;gap:4px;padding:22px 14px;border-top:0;border-right:1px solid var(--line);background:#fff}
+  .nav .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;padding:0 8px 22px;letter-spacing:-.02em}
+  .nav a{flex:none;max-width:none;flex-direction:row;gap:12px;padding:12px 14px;font-size:14.5px}
+  .nav a.on{background:var(--bg)}
+  .top{padding:22px 32px 14px;max-width:1164px;margin:0 auto}
+  .top h1{font-size:26px}
+  .main{padding:4px 32px 60px}
+  .grid.ev{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .fab{bottom:28px;right:32px}
+  .photos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:560px;border-radius:24px;transform:translate(-50%,-46%) scale(.98);opacity:0;transition:transform .2s,opacity .2s;max-height:88vh}
+  .sheet.open{transform:translate(-50%,-50%);opacity:1}
+  .sheet .grab{display:none}
+  .sheet{padding-top:22px}
+  .tabs{top:76px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+}
+</style>
+</head>
+<body>
+<script src="../config.js"></script>
+<div id="loader"></div>
+<div id="app"><div class="spin"></div></div>
+<div id="toast"></div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+/* =========================================================
+   CONFIGURAZIONE
+   - Se la pagina è servita da Apps Script (link /exec): lascia API_URL vuoto.
+   - Se la pubblichi su Netlify/altro hosting: incolla qui l'URL /exec dell'app web.
+   ========================================================= */
+const CONFIG = {
+  API_URL: (window.STAFFNOW_CONFIG||{}).API_URL || '',
+  APP_NAME: 'Staff NOW',
+  POLL_SECONDS: 30
+};
+
+/* ---------------- utilità ---------------- */
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); }catch(e){} }
+};
+const S = {
+  token: store.get('sc_token'),
+  user: (()=>{ try{ return JSON.parse(store.get('sc_user')||'null'); }catch(e){ return null; } })(),
+  cfg: {}, ev: null, my: null, poll: null, evFilter: 'attivi', authTab: 'login'
+};
+const $ = (q,r=document)=>r.querySelector(q);
+const $$ = (q,r=document)=>Array.from(r.querySelectorAll(q));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const attr = s => esc(s).replace(/`/g,'&#96;');
+const initials = n => String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const GG = ['dom','lun','mar','mer','gio','ven','sab'];
+const MM = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+function pd(d){ const [y,m,g]=String(d).split('-').map(Number); return new Date(y,(m||1)-1,g||1,12); }
+function fDay(d){ if(!d) return ''; const x=pd(d); return GG[x.getDay()]+' '+x.getDate()+' '+MM[x.getMonth()]; }
+function fRange(a,b){ return !b||a===b ? fDay(a) : fDay(a)+' → '+fDay(b); }
+function hm(ts){ return ts ? String(ts).slice(11,16) : ''; }
+function pts(ts){ if(!ts) return null; const [d,t]=String(ts).split(' '); const x=pd(d); const [h,m]=(t||'00:00').split(':').map(Number); x.setHours(h,m,0,0); return x; }
+function mins(a,b){ const A=pts(a), B=b?pts(b):new Date(); return A ? Math.max(0,Math.round((B-A)/60000)) : 0; }
+function fMin(m){ if(m<60) return m+' min'; return Math.floor(m/60)+'h'+(m%60?' '+String(m%60).padStart(2,'0'):''); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function nowHM(){ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function shiftOf(s,e){ const a=s.timeStart||e.timeStart, b=s.timeEnd||e.timeEnd; return a ? a+(b?'–'+b:'') : ''; }
+function mapsUrl(e){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([e.location,e.address].filter(Boolean).join(', ')); }
+function waUrl(p){ let n=String(p||'').replace(/[^\d+]/g,''); if(n.startsWith('+')) n=n.slice(1); else if(n.startsWith('00')) n=n.slice(2); else if(n.length<=10) n='39'+n; return 'https://wa.me/'+n; }
+
+let toastT;
+function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='show'+(err?' err':''); clearTimeout(toastT); toastT=setTimeout(()=>t.className=err?'err':'',err?4200:2400); }
+let loadN=0;
+function loading(on){ loadN+=on?1:-1; $('#loader').className=loadN>0?'on':''; }
+
+function brandName(){ const n=esc(CONFIG.APP_NAME); return n.replace(/NOW$/,'<span style="color:var(--accent)">NOW</span>'); }
+/* ---------------- icone ---------------- */
+const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I = {
+  back: ic('<path d="M15 18l-6-6 6-6"/>'),
+  plus: ic('<path d="M12 5v14M5 12h14"/>'),
+  cal: ic('<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'),
+  users: ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M21.5 20a6.5 6.5 0 00-4-6"/>'),
+  user: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>'),
+  pin: ic('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  clock: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  check: ic('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+  coffee: ic('<path d="M4 9h13v5a5 5 0 01-5 5H9a5 5 0 01-5-5V9zM17 10h1.5a2.5 2.5 0 010 5H17M8 2.5v3M12 2.5v3"/>'),
+  cam: ic('<path d="M3 8.5A2.5 2.5 0 015.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0121 8.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5z"/><circle cx="12" cy="13" r="3.8"/>'),
+  note: ic('<path d="M5 3.5h10l4 4V20a.5.5 0 01-.5.5h-13A.5.5 0 015 20z"/><path d="M14.5 3.5v4.5H19M8.5 12.5h7M8.5 16h5"/>'),
+  edit: ic('<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  trash: ic('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>'),
+  mail: ic('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6 8.5-6"/>'),
+  phone: ic('<path d="M5 3.5h3.5l2 5-2.5 1.5a11 11 0 005.5 5.5l1.5-2.5 5 2V18.5A2 2 0 0118 20.5 16 16 0 013.5 6 2 2 0 015 3.5z"/>'),
+  wa: ic('<path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 01-1.8-1.8l.8-1-1-2z"/>'),
+  dl: ic('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>',
+  refresh: ic('<path d="M20 12a8 8 0 11-2.3-5.6M20 4v4.5h-4.5"/>'),
+  logout: ic('<path d="M14 4h4.5A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5H14M10 16.5L5.5 12 10 7.5M5.5 12H15"/>'),
+  search: ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
+  alert: ic('<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>'),
+  list: ic('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'),
+  send: ic('<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>'),
+  arrive: ic('<path d="M10 17l5-5-5-5M15 12H3M14 4h4.5A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5H14"/>'),
+  leave: ic('<path d="M14 17l5-5-5-5M19 12H8M10 4H5.5A1.5 1.5 0 004 5.5v13A1.5 1.5 0 005.5 20H10"/>'),
+  door: ic('<path d="M5 21V4.5A1.5 1.5 0 016.5 3h9A1.5 1.5 0 0117 4.5V21M3 21h18M13.5 12.5v.01"/>'),
+  logo: ic('<path d="M8.5 11.5l2.5 2.5 4.5-5"/><path d="M12 21.5a9.5 9.5 0 110-19 9.5 9.5 0 010 19z"/>')
+};
+
+/* ---------------- API ---------------- */
+function rawCall(body){
+  if (window.google && google.script && google.script.run){
+    return new Promise((res,rej)=>google.script.run.withSuccessHandler(s=>{ try{res(JSON.parse(s));}catch(e){rej(e);} }).withFailureHandler(rej).api(body));
+  }
+  if (!CONFIG.API_URL) return Promise.reject(new Error('API_URL non configurato in Index.html'));
+  return fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'}).then(r=>r.json());
+}
+async function api(action,p={},opt={}){
+  if(!opt.silent) loading(true);
+  try{
+    const r = await rawCall({action, token:S.token, p});
+    if(!r.ok){
+      if(r.code==='AUTH'){ logoutLocal(); toast(r.error,1); throw new Error(r.error); }
+      throw new Error(r.error||'Errore');
+    }
+    return r.data;
+  }catch(e){
+    const m = e && e.message ? e.message : String(e);
+    if(!opt.quiet) toast(/Failed to fetch|NetworkError|Load failed/i.test(m)?'Connessione assente, riprova':m,1);
+    throw e;
+  }finally{ if(!opt.silent) loading(false); }
+}
+function setSession(d){ S.token=d.token; S.user=d.user; store.set('sc_token',d.token); store.set('sc_user',JSON.stringify(d.user)); }
+function logoutLocal(){ S.token=null; S.user=null; S.authTab='login'; store.set('sc_token',null); store.set('sc_user',null); location.hash='#/'; route(); }
+async function logout(){ try{ await api('auth.logout',{},{quiet:1}); }catch(e){} logoutLocal(); }
+
+/* ---------------- router ---------------- */
+const isAdmin = ()=>S.user && S.user.role==='admin';
+function go(h){ if(location.hash==='#'+h) route(); else location.hash='#'+h; }
+window.addEventListener('hashchange', route);
+function route(){
+  clearInterval(S.poll); S.poll=null; closeSheet(true);
+  const parts = location.hash.replace(/^#\/?/,'').split('/');
+  if(!S.token || !S.user) return viewAuth();
+  window.scrollTo(0,0);
+  const [a,b] = parts;
+  if(isAdmin()){
+    if(a==='event' && b) return viewEvent(b);
+    if(a==='new') return viewEventForm();
+    if(a==='edit' && b) return viewEventForm(b);
+    if(a==='users') return viewUsers();
+    if(a==='leads') return viewLeads();
+    if(a==='me') return viewProfile();
+    if(a==='my' && b) return viewMyEvent(b);
+    if(a==='my') return viewMyEvents();
+    return viewEvents();
+  }
+  if(a==='me') return viewProfile();
+  if(a==='my' && b) return viewMyEvent(b);
+  return viewMyEvents();
+}
+
+function nav(tab){
+  const items = isAdmin()
+    ? [['events','#/','Eventi',I.cal],['users','#/users','Utenti',I.users],['leads','#/leads','Richieste',I.mail],['me','#/me','Profilo',I.user]]
+    : [['my','#/my','I miei eventi',I.cal],['me','#/me','Profilo',I.user]];
+  return `<nav class="nav"><div class="brand"><div class="logo">${I.logo}</div>${brandName()}</div>${items.map(([k,h,l,i])=>`<a href="${h}" class="${tab===k?'on':''}">${i}<span>${l}</span></a>`).join('')}</nav>`;
+}
+function shell({title, sub='', back='', right='', body='', tab='', fab=''}){
+  $('#app').innerHTML = `
+    <header class="top">
+      ${back?`<button class="icon-btn" onclick="go('${back}')" aria-label="Indietro">${I.back}</button>`:`<div class="logo">${I.logo}</div>`}
+      <div class="top-t"><h1>${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>
+      <div class="top-r">${right}</div>
+    </header>
+    <main class="main" id="main">${body}</main>
+    ${fab}${nav(tab)}`;
+}
+const spinner = '<div class="spin"></div>';
+
+/* ---------------- bottom sheet ---------------- */
+function openSheet(html){
+  closeSheet(true);
+  const bg=document.createElement('div'); bg.className='sheet-bg'; bg.id='sheetBg'; bg.onclick=()=>closeSheet();
+  const sh=document.createElement('div'); sh.className='sheet'; sh.id='sheet'; sh.innerHTML='<div class="grab"></div>'+html;
+  document.body.append(bg,sh); document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>{ bg.classList.add('open'); sh.classList.add('open'); });
+  return sh;
+}
+function closeSheet(now){
+  const bg=$('#sheetBg'), sh=$('#sheet'); if(!sh) return;
+  document.body.style.overflow='';
+  if(now){ bg&&bg.remove(); sh.remove(); return; }
+  bg.classList.remove('open'); sh.classList.remove('open');
+  setTimeout(()=>{ bg.remove(); sh.remove(); },230);
+}
+function confirmSheet(title, msg, okLabel='Conferma', danger=true){
+  return new Promise(res=>{
+    const sh=openSheet(`<h3>${esc(title)}</h3><p class="sub">${esc(msg)}</p><div class="btns"><button class="btn ghost" data-r="0">Annulla</button><button class="btn ${danger?'accent':''}" data-r="1">${esc(okLabel)}</button></div>`);
+    $$('[data-r]',sh).forEach(b=>b.onclick=()=>{ closeSheet(); res(b.dataset.r==='1'); });
+  });
+}
+function formData(form){ const o={}; new FormData(form).forEach((v,k)=>o[k]=typeof v==='string'?v.trim():v); return o; }
+async function withBtn(btn, fn){ if(btn){ btn.disabled=true; } try{ return await fn(); } finally{ if(btn) btn.disabled=false; } }
+
+/* =========================================================
+   LOGIN / REGISTRAZIONE
+   ========================================================= */
+async function loadCfg(){ if(S.cfg.loaded) return; try{ const c=await api('app.config',{}, {silent:1,quiet:1}); S.cfg=Object.assign(c,{loaded:1}); }catch(e){} }
+
+function viewAuth(){
+  const t=S.authTab;
+  $('#app').innerHTML = `
+  <div class="auth">
+    <div class="auth-head"><div class="logo">${I.logo}</div><h1>${brandName()}</h1><p>Gestione staff per eventi</p></div>
+    <div class="card">
+      <div class="seg" style="margin-bottom:16px"><button class="${t==='login'?'on':''}" onclick="S.authTab='login';viewAuth()">Accedi</button><button class="${t==='reg'?'on':''}" onclick="S.authTab='reg';viewAuth()">Registrati</button></div>
+      <form id="authF" autocomplete="on">
+        ${t==='reg'?`<label class="field"><span>Nome e cognome</span><input class="input" name="name" required autocomplete="name"></label>
+        <label class="field"><span>Telefono</span><input class="input" name="phone" type="tel" autocomplete="tel" placeholder="Facoltativo"></label>`:''}
+        <label class="field"><span>Email</span><input class="input" name="email" type="email" required autocomplete="email" inputmode="email"></label>
+        <label class="field"><span>Password</span><input class="input" name="password" type="password" required minlength="6" autocomplete="${t==='reg'?'new-password':'current-password'}"></label>
+        ${t==='reg'?`<p class="hint">Usa la stessa email che hai comunicato all'agenzia: così vedrai subito i tuoi eventi.</p>`:''}
+        <button class="btn accent" type="submit">${t==='reg'?'Crea account':'Accedi'}</button>
+      </form>
+      <div id="gwrap" class="hide"><div class="or">oppure</div><div id="gbtn"></div></div>
+      ${t==='login'?`<p style="text-align:center;margin:16px 0 2px"><button class="link" onclick="forgotSheet()">Password dimenticata?</button></p>`:''}
+    </div>
+  </div>`;
+  $('#authF').onsubmit = async ev=>{
+    ev.preventDefault(); const d=formData(ev.target); const btn=ev.target.querySelector('button[type=submit]');
+    await withBtn(btn, async()=>{
+      try{ const r=await api(t==='reg'?'auth.register':'auth.login', d); setSession(r); toast('Benvenuto/a '+r.user.name.split(' ')[0]); go('/'); }catch(e){}
+    });
+  };
+  loadCfg().then(initGoogle);
+}
+function initGoogle(){
+  const cid=S.cfg.googleClientId; if(!cid || !$('#gbtn')) return;
+  let tries=0;
+  (function wait(){
+    if(window.google && google.accounts && google.accounts.id){
+      try{
+        google.accounts.id.initialize({client_id:cid, callback:async resp=>{
+          try{ const r=await api('auth.google',{credential:resp.credential}); setSession(r); toast('Benvenuto/a '+r.user.name.split(' ')[0]); go('/'); }catch(e){}
+        }, ux_mode:'popup'});
+        const w=Math.min(360, ($('#gbtn').offsetWidth||320));
+        google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:w,locale:'it'});
+        $('#gwrap').classList.remove('hide');
+      }catch(e){ console.warn(e); }
+    } else if(tries++<40) setTimeout(wait,150);
+  })();
+}
+function forgotSheet(){
+  const sh=openSheet(`<h3>Password dimenticata</h3><p class="sub">Chiedi all'agenzia un <b>codice di 6 cifre</b>: te lo manda su WhatsApp. Poi inseriscilo qui insieme alla nuova password.</p>
+    <form id="fg2"><label class="field"><span>Email del tuo account</span><input class="input" name="email" type="email" required value="${attr(($('#authF [name=email]')||{}).value||'')}"></label>
+    <label class="field"><span>Codice ricevuto</span><input class="input" name="code" inputmode="numeric" maxlength="6" required></label>
+    <label class="field"><span>Nuova password</span><input class="input" name="password" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn accent">Imposta e accedi</button></form>`);
+  $('#fg2',sh).onsubmit=async ev=>{ ev.preventDefault(); const d=formData(ev.target); await withBtn(ev.target.querySelector('button'),async()=>{ try{ const r=await api('auth.reset',d); setSession(r); closeSheet(); toast('Password aggiornata'); go('/'); }catch(e){} }); };
+}
+
+/* =========================================================
+   ADMIN — LISTA EVENTI
+   ========================================================= */
+async function viewEvents(){
+  shell({title:'Eventi', sub:'Ciao '+S.user.name.split(' ')[0], tab:'events', body:spinner,
+    right:`<button class="icon-btn" onclick="viewEvents()" aria-label="Aggiorna">${I.refresh}</button>`,
+    fab:`<button class="fab" onclick="go('/new')">${I.plus}Nuovo evento</button>`});
+  let d; try{ d=await api('events.list'); }catch(e){ $('#main').innerHTML='<div class="empty">Impossibile caricare gli eventi</div>'; return; }
+  S.events=d; renderEvents();
+}
+function renderEvents(){
+  const d=S.events, t=d.today, f=S.evFilter, q=(S.evQ||'').toLowerCase();
+  const live=e=>e.dateStart<=t && e.dateEnd>=t;
+  const groups={
+    attivi: d.events.filter(e=>e.dateEnd>=t).sort((a,b)=>a.dateStart.localeCompare(b.dateStart)),
+    oggi: d.events.filter(live),
+    passati: d.events.filter(e=>e.dateEnd<t).sort((a,b)=>b.dateStart.localeCompare(a.dateStart)),
+    tutti: d.events.slice().sort((a,b)=>b.dateStart.localeCompare(a.dateStart))
+  };
+  let list=groups[f].filter(e=>!q || [e.name,e.client,e.location].join(' ').toLowerCase().includes(q));
+  const chip=(k,l)=>`<button class="chip ${f===k?'on':''}" onclick="S.evFilter='${k}';renderEvents()">${l}<small>${groups[k].length}</small></button>`;
+  $('#main').innerHTML = `
+    <div class="search"><input class="input" id="evQ" placeholder="Cerca evento, cliente, location" value="${attr(S.evQ||'')}">${I.search}</div>
+    <div class="chips">${chip('attivi','In programma')}${chip('oggi','Oggi')}${chip('passati','Passati')}${chip('tutti','Tutti')}</div>
+    <div class="grid ev" style="margin-top:12px">${list.length?list.map(e=>evCard(e,live(e),t)).join(''):`<div class="empty">${I.cal}<b>Nessun evento</b>${f==='attivi'?'Crea il primo evento con il pulsante “Nuovo evento”.':'Niente da mostrare qui.'}</div>`}</div>`;
+  const inp=$('#evQ'); inp.oninput=()=>{ S.evQ=inp.value; const pos=inp.selectionStart; renderEvents(); const n=$('#evQ'); n.focus(); n.setSelectionRange(pos,pos); };
+}
+function evCard(e,live,t){
+  const x=pd(e.dateStart), n=Number(e.staffCount)||e.staffAssigned, pct=n?Math.round(e.presentToday/n*100):0;
+  return `<a class="card ev-card" href="#/event/${e.id}">
+    <div class="ev-date"><div class="cal"><b>${x.getDate()}</b><small>${MM[x.getMonth()]}</small></div>
+      <div style="min-width:0;flex:1"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><h3>${esc(e.name)}</h3>${live?'<span class="badge live">Live</span>':''}</div>
+      <div class="ev-meta">${e.client?`<span>${esc(e.client)}</span>`:''}${e.location?`<span>${I.pin}${esc(e.location)}</span>`:''}</div></div></div>
+    <div class="ev-meta" style="margin-top:10px"><span>${I.cal}${fRange(e.dateStart,e.dateEnd)}</span>${e.timeStart?`<span>${I.clock}${e.timeStart}${e.timeEnd?'–'+e.timeEnd:''}</span>`:''}</div>
+    <div class="ev-foot"><span><b>${e.staffAssigned}</b>${e.staffCount?' / '+e.staffCount:''} staff</span>
+      ${live?`<div class="bar"><i style="width:${pct}%"></i></div><span class="badge b-ok">${e.presentToday} presenti</span>`:`<span class="badge b-wait">${e.dateEnd<t?'Concluso':'In programma'}</span>`}</div>
+  </a>`;
+}
+
+/* =========================================================
+   ADMIN — FORM EVENTO
+   ========================================================= */
+async function viewEventForm(id){
+  let e={selfCheckin:'si',selfBreaks:'no',dateStart:todayStr(),dateEnd:'',timeStart:'',timeEnd:'',name:'',client:'',location:'',address:'',breaks:'',staffCount:'',notes:''};
+  shell({title:id?'Modifica evento':'Nuovo evento', back:id?'/event/'+id:'/', tab:'events', body:spinner});
+  if(id){ try{ const d=(S.ev&&S.ev.event.id===id)?S.ev:await api('event.get',{id}); e=d.event; }catch(err){ return go('/'); } }
+  $('#main').innerHTML = `
+  <form id="evF" class="card" style="max-width:640px">
+    <label class="field"><span>Nome evento *</span><input class="input" name="name" required value="${attr(e.name)}" placeholder="es. Lancio prodotto Milano"></label>
+    <label class="field"><span>Cliente</span><input class="input" name="client" value="${attr(e.client)}"></label>
+    <div class="row2"><label class="field"><span>Data inizio *</span><input class="input" type="date" name="dateStart" required value="${attr(e.dateStart)}"></label>
+    <label class="field"><span>Data fine</span><input class="input" type="date" name="dateEnd" value="${attr(e.dateEnd===e.dateStart?'':e.dateEnd)}"></label></div>
+    <div class="row2"><label class="field"><span>Orario inizio</span><input class="input" type="time" name="timeStart" value="${attr(e.timeStart)}"></label>
+    <label class="field"><span>Orario fine</span><input class="input" type="time" name="timeEnd" value="${attr(e.timeEnd)}"></label></div>
+    <label class="field"><span>Pause previste</span><input class="input" name="breaks" value="${attr(e.breaks)}" placeholder="es. 13:00–13:45 pranzo · 2 pause da 15 min"></label>
+    <label class="field"><span>Numero staff previsto</span><input class="input" type="number" min="0" inputmode="numeric" name="staffCount" value="${attr(e.staffCount)}"></label>
+    <label class="field"><span>Location</span><input class="input" name="location" value="${attr(e.location)}" placeholder="es. Fiera Milano Rho, Pad. 4"></label>
+    <label class="field"><span>Indirizzo</span><input class="input" name="address" value="${attr(e.address)}"></label>
+    <div class="field"><span>Cosa può fare lo staff dall'app</span>
+      <div class="card" style="box-shadow:none;border:1.5px solid var(--line);padding:4px 14px">
+        <label class="sw"><input type="checkbox" name="selfCheckin" ${e.selfCheckin!=='no'?'checked':''}><div><b>Segnare arrivo e fine turno</b><small>Se disattivo, gli orari li registra solo l'agenzia</small></div></label>
+        <label class="sw"><input type="checkbox" name="selfBreaks" ${e.selfBreaks==='si'?'checked':''}><div><b>Gestire le proprie pause</b><small>La hostess avvia e termina la pausa da sola</small></div></label>
+      </div></div>
+    <label class="field"><span>Note / briefing</span><textarea class="input" name="notes" placeholder="Dress code, referente in loco, istruzioni…">${esc(e.notes)}</textarea></label>
+    <button class="btn accent" type="submit">${id?'Salva modifiche':'Crea evento'}</button>
+    ${id?`<button class="btn danger" type="button" id="evDel" style="margin-top:10px">${I.trash}Elimina evento</button>`:''}
+  </form>`;
+  $('#evF').onsubmit=async ev=>{
+    ev.preventDefault(); const d=formData(ev.target); if(id) d.id=id;
+    d.selfCheckin=ev.target.selfCheckin.checked?'si':'no'; d.selfBreaks=ev.target.selfBreaks.checked?'si':'no';
+    await withBtn(ev.target.querySelector('[type=submit]'),async()=>{ try{ const r=await api('events.save',d); toast(id?'Evento aggiornato':'Evento creato'); S.ev=null; S.evTab=id?S.evTab:'staff'; go('/event/'+r.event.id); }catch(e){} });
+  };
+  if(id) $('#evDel').onclick=async()=>{
+    if(!await confirmSheet('Eliminare l\'evento?','Verranno cancellati staff, presenze, pause, note, feedback e foto di “'+e.name+'”. L\'operazione non si può annullare.','Elimina')) return;
+    try{ await api('events.delete',{id}); toast('Evento eliminato'); S.ev=null; go('/'); }catch(err){}
+  };
+}
+
+/* =========================================================
+   ADMIN — DETTAGLIO EVENTO
+   ========================================================= */
+function attOf(staffId,date){ return S.ev.attendance.find(a=>a.staffId===staffId && a.date===date)||null; }
+function breaksOf(staffId,date){ return S.ev.breaks.filter(b=>b.staffId===staffId && b.date===date).sort((a,b)=>a.startAt.localeCompare(b.startAt)); }
+function stateOf(s,date){
+  const a=attOf(s.id,date), br=breaksOf(s.id,date), open=br.find(b=>!b.endAt);
+  let st=a?a.status:'attesa'; if(st==='presente' && open) st='pausa';
+  let late=0;
+  const shift=s.timeStart||S.ev.event.timeStart;
+  if(a && a.arrivalAt && shift){ const d=mins(date+' '+shift, a.arrivalAt); const neg=pts(a.arrivalAt)<pts(date+' '+shift); late=neg?0:d; }
+  const brMin=br.reduce((t,b)=>t+mins(b.startAt,b.endAt),0);
+  return {a,br,open,st,late,brMin};
+}
+function breakRow(b, delAttr){
+  const live=!b.endAt;
+  return `<div class="brk-row ${live?'live':''}">${I.coffee}
+    <div class="bt"><span>Inizio</span><b>${hm(b.startAt)}</b></div><div class="arr">→</div>
+    <div class="bt e"><span>Fine</span><b>${live?'in corso':hm(b.endAt)}</b></div>
+    <div class="dur">${live?`<span data-since="${b.startAt}">${fMin(mins(b.startAt))}</span>`:fMin(mins(b.startAt,b.endAt))}</div>
+    ${delAttr?`<button class="del" ${delAttr}="${b.id}" aria-label="Elimina">${I.trash}</button>`:''}</div>`;
+}
+function appLink(){ return (S.cfg&&S.cfg.appUrl) || location.href.split('#')[0]; }
+function inviteText(s,e){
+  const shift=shiftOf(s,e);
+  const L=[`Ciao ${s.name.split(' ')[0]}! 👋`, `Sei nello staff di *${e.name}*${e.client?' ('+e.client+')':''}.`, '',
+    `📅 ${fRange(e.dateStart,e.dateEnd)}`];
+  if(shift) L.push(`⏰ Turno ${shift}`);
+  if(e.location||e.address) L.push(`📍 ${[e.location,e.address].filter(Boolean).join(' — ')}`);
+  if(s.role) L.push(`👤 Ruolo: ${s.role}`);
+  if(e.breaks) L.push(`☕ Pause: ${e.breaks}`);
+  L.push('', `Accedi a Staff NOW${s.email?' con la tua email *'+s.email+'*':''} per segnare arrivo e pause, inviare foto e note:`, appLink(), '', 'A presto!');
+  return L.join('\n');
+}
+function groupText(e){
+  const L=[`📣 *${e.name}*${e.client?' · '+e.client:''}`, `📅 ${fRange(e.dateStart,e.dateEnd)}${e.timeStart?' · ⏰ '+e.timeStart+(e.timeEnd?'–'+e.timeEnd:''):''}`];
+  if(e.location||e.address) L.push(`📍 ${[e.location,e.address].filter(Boolean).join(' — ')}`);
+  if(e.breaks) L.push(`☕ Pause: ${e.breaks}`);
+  L.push('', 'Accedete a Staff NOW con la vostra email per segnare arrivo e pause:', appLink());
+  return L.join('\n');
+}
+function waLink(phone,text){ return waUrl(phone)+'?text='+encodeURIComponent(text); }
+const permCI = e => e.selfCheckin!=='no';
+const permBR = e => e.selfBreaks==='si';
+const ST_LABEL={attesa:'Atteso',presente:'Presente',pausa:'In pausa',assente:'Assente',uscito:'Uscito'};
+const ST_BADGE={attesa:'b-wait',presente:'b-ok',pausa:'b-pause',assente:'b-bad',uscito:'b-ink'};
+
+async function viewEvent(id, silent){
+  if(!silent){
+    shell({title:'Evento', back:'/', tab:'events', body:spinner});
+  }
+  let d;
+  try{ d=await api('event.get',{id},{silent:!!silent,quiet:!!silent}); }catch(e){ if(!silent) $('#main').innerHTML='<div class="empty">Evento non disponibile</div>'; return; }
+  const prev=S.ev;
+  S.ev=d;
+  if(!prev || prev.event.id!==id){ S.evTab=S.evTab||'appello'; S.evDate=null; S.stFilter='tutti'; S.stQ=''; }
+  if(!S.evDate || d.days.indexOf(S.evDate)<0) S.evDate = d.days.indexOf(d.today)>=0 ? d.today : d.days[0];
+  if(silent && $('#sheet')) return; // non disturbare se c'è un pannello aperto
+  renderEvent();
+  clearInterval(S.poll);
+  S.poll=setInterval(()=>{ if(location.hash==='#/event/'+id && !document.hidden) viewEvent(id,true); }, CONFIG.POLL_SECONDS*1000);
+}
+function renderEvent(){
+  const d=S.ev, e=d.event, date=S.evDate;
+  const states=d.staff.map(s=>stateOf(s,date));
+  const cnt=k=>states.filter(x=>x.st===k).length;
+  const segn=d.notes.filter(n=>n.kind==='segnalazione' && n.createdAt.slice(0,10)===d.today).length;
+  const scroll=window.scrollY;
+  shell({title:e.name, sub:[e.client,e.location].filter(Boolean).join(' · ')||fRange(e.dateStart,e.dateEnd), back:'/', tab:'events',
+    right:`<button class="icon-btn" onclick="exportSheet()" aria-label="Esporta">${I.dl}</button><button class="icon-btn" onclick="go('/edit/${e.id}')" aria-label="Modifica">${I.edit}</button>`,
+    body:`
+    ${d.days.length>1?`<div class="chips day-sel">${d.days.map(x=>`<button class="chip ${x===date?'on':''}" onclick="S.evDate='${x}';renderEvent()">${fDay(x)}${x===d.today?' · oggi':''}</button>`).join('')}</div>`:''}
+    <div class="ev-meta" style="margin-top:10px"><span>${I.cal}${fRange(e.dateStart,e.dateEnd)}</span>${e.timeStart?`<span>${I.clock}${e.timeStart}${e.timeEnd?'–'+e.timeEnd:''}</span>`:''}${e.breaks?`<span>${I.coffee}${esc(e.breaks)}</span>`:''}</div>
+    <div class="stats">
+      <div class="stat ok"><b>${cnt('presente')+cnt('pausa')}</b><span>Presenti</span></div>
+      <div class="stat pause"><b>${cnt('pausa')}</b><span>In pausa</span></div>
+      <div class="stat wait"><b>${cnt('attesa')}</b><span>Attesi</span></div>
+      <div class="stat bad"><b>${cnt('assente')}</b><span>Assenti</span></div>
+    </div>
+    <div class="tabs">
+      ${[['appello','Appello'],['staff','Staff'],['foto','Foto',d.photos.length],['note','Note',segn]].map(([k,l,n])=>`<button class="${S.evTab===k?'on':''}" onclick="S.evTab='${k}';renderEvent()">${l}${n?`<i>${n}</i>`:''}</button>`).join('')}
+    </div>
+    <div id="tabBody"></div>`});
+  ({appello:tabAppello, staff:tabStaff, foto:tabFoto, note:tabNote})[S.evTab]();
+  window.scrollTo(0,scroll);
+}
+
+/* ---- tab Appello ---- */
+function tabAppello(){
+  const d=S.ev, e=d.event, date=S.evDate, f=S.stFilter||'tutti', q=(S.stQ||'').toLowerCase();
+  if(!d.staff.length){ $('#tabBody').innerHTML=`<div class="empty" style="margin-top:12px">${I.users}<b>Nessuno staff</b>Aggiungi i nominativi dalla scheda Staff.<br><br><button class="btn sm" onclick="S.evTab='staff';renderEvent()">Vai a Staff</button></div>`; return; }
+  const rows=d.staff.map(s=>({s,x:stateOf(s,date)}));
+  const flt={tutti:()=>1, attesa:r=>r.x.st==='attesa', presente:r=>r.x.st==='presente'||r.x.st==='pausa', pausa:r=>r.x.st==='pausa', assente:r=>r.x.st==='assente', uscito:r=>r.x.st==='uscito'};
+  const list=rows.filter(flt[f]).filter(r=>!q||[r.s.name,r.s.role].join(' ').toLowerCase().includes(q));
+  const chip=(k,l)=>`<button class="chip ${f===k?'on':''}" onclick="S.stFilter='${k}';renderEvent()">${l}<small>${rows.filter(flt[k]).length}</small></button>`;
+  const canBreak = date===d.today;
+  $('#tabBody').innerHTML=`
+    <div class="section-t"><h2>Appello · ${fDay(date)}</h2><span>${date===d.today?'aggiornamento automatico':''}</span></div>
+    ${d.staff.length>8?`<div class="search"><input class="input" id="stQ" placeholder="Cerca nominativo o ruolo" value="${attr(S.stQ||'')}">${I.search}</div>`:''}
+    <div class="chips" style="margin-bottom:10px">${chip('tutti','Tutti')}${chip('attesa','Attesi')}${chip('presente','Presenti')}${chip('pausa','In pausa')}${chip('assente','Assenti')}${chip('uscito','Usciti')}</div>
+    <div class="list">${list.map(({s,x})=>{
+      const present=x.st==='presente'||x.st==='pausa';
+      const meta=[], endPlan=s.timeEnd||e.timeEnd;
+      if(x.a&&x.a.arrivalAt) meta.push(`<div class="tl in">${I.arrive}<span class="k">Arrivo</span><b>${hm(x.a.arrivalAt)}</b>${x.a.arrivalBy==='staff'?'<small>da app</small>':''}${x.late>10?`<span class="late">+${fMin(x.late)}</span>`:''}</div>`);
+      const closed=x.br.filter(b=>b.endAt);
+      if(closed.length>2) meta.push(`<div class="tl br">${I.coffee}<span class="k">Pause</span><b>${closed.length-2} prima</b><small>totale ${fMin(x.brMin)}</small></div>`);
+      closed.slice(-2).forEach(b=>meta.push(`<div class="tl br">${I.coffee}<span class="k">Pausa</span><b>${hm(b.startAt)}→${hm(b.endAt)}</b></div>`));
+      if(x.open) meta.push(`<div class="tl br">${I.coffee}<span class="k">In pausa</span><b>dalle ${hm(x.open.startAt)}</b><small><span data-since="${x.open.startAt}">${fMin(mins(x.open.startAt))}</span></small></div>`);
+      if(x.a&&x.a.exitAt) meta.push(`<div class="tl out">${I.leave}<span class="k">Fine turno</span><b>${hm(x.a.exitAt)}</b></div>`);
+      else if(x.a&&x.a.arrivalAt&&endPlan) meta.push(`<div class="tl plan">${I.leave}<span class="k">Fine prevista</span><b>${endPlan}</b></div>`);
+      return `<div class="row st-${x.st}">
+        <div class="av" style="${present?'background:var(--ok-soft);color:var(--ok)':''}">${initials(s.name)}</div>
+        <div class="row-main" onclick="staffSheet('${s.id}')"><b>${esc(s.name)}</b><span>${esc([s.role,shiftOf(s,e)].filter(Boolean).join(' · ')||'—')}</span>
+          ${meta.length?`<div class="times">${meta.join('')}</div>`:`<span class="meta"><span class="badge ${ST_BADGE[x.st]}" style="margin-top:3px">${ST_LABEL[x.st]}</span></span>`}</div>
+        <div class="row-act">
+          ${present&&canBreak?`<button class="act brk ${x.open?'on':''}" onclick="toggleBreak('${s.id}')" aria-label="Pausa">${I.coffee}</button>`:''}
+          <button class="act check ${present||x.st==='uscito'?'on':''}" style="${x.st==='uscito'?'background:var(--ink2)':''}${x.st==='assente'?'background:var(--bad-soft);color:var(--bad)':''}" onclick="togglePresent('${s.id}')" aria-label="Presenza">${x.st==='assente'?ic('<path d="M6 6l12 12M18 6L6 18"/>'):x.st==='uscito'?I.door:I.check}</button>
+        </div></div>`;}).join('')||'<div class="empty">Nessun risultato</div>'}</div>`;
+  const inp=$('#stQ'); if(inp) inp.oninput=()=>{ S.stQ=inp.value; const p=inp.selectionStart; renderEvent(); const n=$('#stQ'); n.focus(); n.setSelectionRange(p,p); };
+}
+async function refreshEv(){ const d=await api('event.get',{id:S.ev.event.id},{silent:1}); S.ev=d; renderEvent(); }
+async function togglePresent(staffId){
+  const s=S.ev.staff.find(x=>x.id===staffId), x=stateOf(s,S.evDate);
+  if(x.st==='attesa'||x.st==='assente'){
+    try{ await api('att.set',{staffId,date:S.evDate,status:'presente'}); toast(s.name.split(' ')[0]+' presente ✓'); await refreshEv(); }catch(e){}
+  } else staffSheet(staffId);
+}
+async function toggleBreak(staffId){
+  try{ const r=await api('break.toggle',{staffId,date:S.evDate}); const s=S.ev.staff.find(x=>x.id===staffId); toast(r.running?s.name.split(' ')[0]+' in pausa dalle '+hm(r.break.startAt):'Pausa '+hm(r.break.startAt)+' → '+hm(r.break.endAt)); await refreshEv(); if($('#sheet')) staffSheet(staffId); }catch(e){}
+}
+
+function starsHtml(n,size){ return `<span class="stars ${size||''}">${[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" class="${i<=n?'on':''}">${I.star}</button>`).join('')}</span>`; }
+
+function staffSheet(staffId){
+  const d=S.ev, e=d.event, s=d.staff.find(x=>x.id===staffId); if(!s) return;
+  const date=S.evDate, x=stateOf(s,date);
+  const fb=d.feedback.filter(f=>f.staffId===s.id);
+  const ph=d.photos.filter(p=>p.staffId===s.id);
+  const st=x.st==='pausa'?'presente':x.st;
+  const sh=openSheet(`
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
+      <div class="av" style="width:52px;height:52px;font-size:17px">${initials(s.name)}</div>
+      <div style="flex:1;min-width:0"><h3>${esc(s.name)}</h3><p class="sub" style="margin:0">${esc([s.role,shiftOf(s,e)].filter(Boolean).join(' · ')||'Nessun ruolo')}</p></div>
+      <span class="badge ${ST_BADGE[x.st]}">${ST_LABEL[x.st]}</span>
+    </div>
+    ${s.phone||s.email?`<div class="btns" style="margin-bottom:14px">
+      ${s.phone?`<a class="btn ghost sm" href="tel:${attr(s.phone)}">${I.phone}Chiama</a><a class="btn ghost sm" href="${waUrl(s.phone)}" target="_blank">${I.wa}WhatsApp</a>`:''}
+      ${s.email?`<a class="btn ghost sm" href="mailto:${attr(s.email)}">${I.mail}Email</a>`:''}</div>`:''}
+    <div class="card" style="margin-bottom:12px">
+      <div class="section-t" style="margin-top:0"><h2>Presenza · ${fDay(date)}</h2></div>
+      <div class="seg" id="stSeg" style="margin-bottom:12px">${['attesa','presente','assente','uscito'].map(k=>`<button data-s="${k}" class="${st===k?'on':''}">${ST_LABEL[k]}</button>`).join('')}</div>
+      <div class="row2">
+        <label class="field f-in" style="margin:0"><span>▸ Arrivo</span><input class="input" type="time" id="arrT" value="${hm(x.a&&x.a.arrivalAt)}"></label>
+        <label class="field f-out" style="margin:0"><span>■ Fine turno</span><input class="input" type="time" id="exiT" value="${hm(x.a&&x.a.exitAt)}"></label>
+      </div>
+      ${x.a&&x.a.arrivalBy==='staff'?`<p class="hint" style="margin:8px 2px 0">Arrivo segnato dallo staff dall'app${x.a.lat?` · <a href="https://maps.google.com/?q=${x.a.lat},${x.a.lng}" target="_blank" class="link" style="font-size:12.5px">posizione</a>`:''}</p>`:''}
+      ${x.late>10?`<p class="hint" style="margin:8px 2px 0;color:var(--warn)">Ritardo di ${fMin(x.late)} rispetto al turno</p>`:''}
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="section-t" style="margin-top:0"><h2>Pause</h2><span>${x.brMin?'Totale '+fMin(x.brMin):''}</span></div>
+      ${x.br.length?`<div style="margin-bottom:10px">${x.br.map(b=>breakRow(b,'data-bdel')).join('')}</div>`:'<p class="hint" style="margin:0 2px 10px">Nessuna pausa registrata</p>'}
+      ${date===d.today && (x.st==='presente'||x.st==='pausa')?`<button class="btn pause-btn ${x.open?'':'ghost'}" id="brT">${I.coffee}${x.open?'Termina pausa':'Inizia pausa ora'}</button>`:''}
+      <details style="margin-top:10px"><summary class="link" style="cursor:pointer">Aggiungi pausa manualmente</summary>
+        <div class="row2" style="margin-top:10px"><input class="input" type="time" id="bS"><input class="input" type="time" id="bE"></div>
+        <button class="btn ghost sm" id="bAdd" style="margin-top:8px">Salva pausa</button></details>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="section-t" style="margin-top:0"><h2>Feedback</h2><span>visibile solo all'agenzia</span></div>
+      ${fb.map(f=>`<div class="note" style="box-shadow:none;border:1px solid var(--line);margin-bottom:6px"><div class="note-h"><span>${f.rating?starsHtml(+f.rating,'sm'):''} ${esc(f.by)} · ${fDay(f.createdAt.slice(0,10))}</span><button class="del" data-fdel="${f.id}">${I.trash}</button></div>${f.text?`<p>${esc(f.text)}</p>`:''}</div>`).join('')}
+      <div id="fbStars" style="margin:6px 0 8px">${starsHtml(0)}</div>
+      <textarea class="input" id="fbT" placeholder="Puntualità, presenza, attitudine…" style="min-height:70px"></textarea>
+      <button class="btn sm" id="fbS" style="margin-top:8px">Salva feedback</button>
+    </div>
+    ${ph.length?`<div class="section-t"><h2>Foto caricate</h2><span>${ph.length}</span></div><div class="photos">${ph.map(p=>`<div class="ph" onclick="photoSheet('${p.id}')"><img loading="lazy" src="${attr(p.thumb)}"></div>`).join('')}</div>`:''}
+    ${s.notes?`<p class="hint" style="margin-top:12px">Note: ${esc(s.notes)}</p>`:''}
+  `);
+  const reopen=async()=>{ await refreshEv(); staffSheet(staffId); };
+  $$('#stSeg button',sh).forEach(b=>b.onclick=async()=>{ try{ await api('att.set',{staffId,date,status:b.dataset.s}); toast('Stato: '+ST_LABEL[b.dataset.s]); await reopen(); }catch(e){} });
+  $('#arrT',sh).onchange=async ev=>{ if(!ev.target.value) return; try{ await api('att.set',{staffId,date,arrivalTime:ev.target.value}); toast('Arrivo aggiornato'); await reopen(); }catch(e){} };
+  $('#exiT',sh).onchange=async ev=>{ try{ await api('att.set',{staffId,date,exitTime:ev.target.value}); toast(ev.target.value?'Uscita registrata':'Uscita rimossa'); await reopen(); }catch(e){} };
+  const brT=$('#brT',sh); if(brT) brT.onclick=()=>toggleBreak(staffId);
+  $('#bAdd',sh).onclick=async()=>{ const a=$('#bS',sh).value,b=$('#bE',sh).value; if(!a) return toast('Indica l\'inizio pausa',1); try{ await api('break.save',{staffId,date,start:a,end:b}); toast('Pausa aggiunta'); await reopen(); }catch(e){} };
+  $$('[data-bdel]',sh).forEach(b=>b.onclick=async()=>{ try{ await api('break.delete',{id:b.dataset.bdel}); await reopen(); }catch(e){} });
+  $$('[data-fdel]',sh).forEach(b=>b.onclick=async()=>{ try{ await api('feedback.delete',{id:b.dataset.fdel}); await reopen(); }catch(e){} });
+  let rating=0;
+  $$('#fbStars button',sh).forEach(b=>b.onclick=()=>{ rating=+b.dataset.v; $$('#fbStars button',sh).forEach(x=>x.classList.toggle('on',+x.dataset.v<=rating)); });
+  $('#fbS',sh).onclick=async ev=>{ const text=$('#fbT',sh).value.trim(); if(!rating&&!text) return toast('Dai un voto o scrivi un commento',1); await withBtn(ev.target,async()=>{ try{ await api('feedback.add',{staffId,rating,text}); toast('Feedback salvato'); await reopen(); }catch(e){} }); };
+}
+
+/* ---- tab Staff ---- */
+function tabStaff(){
+  const d=S.ev, e=d.event;
+  const toInvite=d.staff.filter(s=>s.phone && !s.invitedAt).length;
+  const need=Number(e.staffCount)||0;
+  $('#tabBody').innerHTML=`
+    <div class="section-t"><h2>Staff</h2><span>${d.staff.length}${need?' / '+need+' previsti':''}</span></div>
+    ${need&&d.staff.length<need?`<p class="hint" style="margin:-4px 2px 10px;color:var(--warn)">Mancano ${need-d.staff.length} nominativi</p>`:''}
+    <div class="btns" style="margin-bottom:12px">
+      <button class="btn sm accent" onclick="staffForm()">${I.plus}Aggiungi</button>
+      <button class="btn sm ghost" onclick="bulkSheet()">${I.list}Incolla lista</button>
+      ${d.staff.length?`<button class="btn sm ghost" onclick="inviteSheet()">${I.wa}Invita su WhatsApp${toInvite?' ('+toInvite+')':''}</button>`:''}
+    </div>
+    <div class="card" style="margin-bottom:12px;padding:6px 16px">
+      <label class="sw"><input type="checkbox" id="pCI" ${permCI(e)?'checked':''}><div><b>Lo staff segna arrivo e fine turno</b><small>${permCI(e)?'Le hostess registrano gli orari dall\'app':'Solo l\'agenzia registra gli orari'}</small></div></label>
+      <label class="sw"><input type="checkbox" id="pBR" ${permBR(e)?'checked':''}><div><b>Lo staff gestisce le proprie pause</b><small>${permBR(e)?'Le hostess avviano e terminano la pausa da sole':'Solo l\'agenzia registra le pause'}</small></div></label>
+    </div>
+    <div class="list">${d.staff.map(s=>`<div class="row">
+      <div class="av">${initials(s.name)}</div>
+      <div class="row-main" onclick="staffForm('${s.id}')"><b>${esc(s.name)}</b><span>${esc([s.role,shiftOf(s,e)].filter(Boolean).join(' · ')||'—')}</span>
+        <span class="meta">${s.phone?(s.invitedAt?`<span class="badge b-ok">Invitato</span>`:`<span class="badge b-wait">Da invitare</span>`):`<span class="badge b-warn">Senza telefono</span>`} ${s.email?'':`<span class="badge b-warn">Senza email</span>`} ${s.phone?esc(s.phone):''}</span></div>
+      <div class="row-act"><button class="act" onclick="staffForm('${s.id}')" aria-label="Modifica">${I.edit}</button></div>
+    </div>`).join('')||`<div class="empty">${I.users}<b>Nessun nominativo</b>Aggiungi lo staff uno alla volta o incolla una lista.</div>`}</div>
+    ${e.notes?`<div class="section-t"><h2>Briefing</h2></div><div class="card" style="white-space:pre-wrap">${esc(e.notes)}</div>`:''}`;
+  const setPerm=async(k,v)=>{ try{ const r=await api('events.perms',{id:e.id,[k]:v}); S.ev.event=r.event; toast(v?'Permesso attivato':'Permesso disattivato'); renderEvent(); }catch(err){ renderEvent(); } };
+  $('#pCI').onchange=ev=>setPerm('selfCheckin',ev.target.checked);
+  $('#pBR').onchange=ev=>setPerm('selfBreaks',ev.target.checked);
+}
+function staffForm(id){
+  const e=S.ev.event, s=id?S.ev.staff.find(x=>x.id===id):{name:'',email:'',phone:'',role:'',timeStart:'',timeEnd:'',notes:''};
+  const sh=openSheet(`<h3>${id?'Modifica nominativo':'Aggiungi allo staff'}</h3><p class="sub">${esc(e.name)}</p>
+    <form id="sF">
+      <label class="field"><span>Nome e cognome *</span><input class="input" name="name" required value="${attr(s.name)}"></label>
+      <label class="field"><span>Ruolo</span><input class="input" name="role" value="${attr(s.role)}" placeholder="es. Hostess accoglienza, Promoter, Team leader" list="roles"></label>
+      <datalist id="roles">${[...new Set(S.ev.staff.map(x=>x.role).filter(Boolean).concat(['Hostess','Steward','Promoter','Team leader','Hostess accoglienza','Guardaroba']))].map(r=>`<option value="${attr(r)}">`).join('')}</datalist>
+      <label class="field"><span>Email (per l'accesso all'app)</span><input class="input" name="email" type="email" inputmode="email" value="${attr(s.email)}"></label>
+      <label class="field"><span>Telefono</span><input class="input" name="phone" type="tel" value="${attr(s.phone)}"></label>
+      <div class="row2"><label class="field"><span>Turno dalle</span><input class="input" type="time" name="timeStart" value="${attr(s.timeStart)}" placeholder="${attr(e.timeStart)}"></label>
+      <label class="field"><span>alle</span><input class="input" type="time" name="timeEnd" value="${attr(s.timeEnd)}"></label></div>
+      <p class="hint">Lascia vuoto per usare l'orario dell'evento${e.timeStart?' ('+e.timeStart+(e.timeEnd?'–'+e.timeEnd:'')+')':''}.</p>
+      <label class="field"><span>Note</span><input class="input" name="notes" value="${attr(s.notes)}"></label>
+      <button class="btn accent" type="submit">${id?'Salva':'Aggiungi'}</button>
+      ${id&&s.phone?`<a class="btn ghost" id="sInv" style="margin-top:8px" target="_blank" rel="noopener" href="${attr(waLink(s.phone,inviteText(s,e)))}">${I.wa}${s.invitedAt?'Reinvia invito su WhatsApp':'Invita su WhatsApp'}</a>`:''}
+      ${id?`<button class="btn danger" type="button" id="sDel" style="margin-top:8px">${I.trash}Rimuovi dallo staff</button>`:''}
+    </form>`);
+  $('#sF',sh).onsubmit=async ev=>{
+    ev.preventDefault(); const d=formData(ev.target); if(id) d.id=id;
+    await withBtn(ev.target.querySelector('[type=submit]'),async()=>{ try{ await api('staff.save',{eventId:e.id,list:[d]}); closeSheet(); toast(id?'Salvato':'Aggiunto allo staff'); await refreshEv(); }catch(err){} });
+  };
+  if(id){
+    const inv=$('#sInv',sh); if(inv) inv.addEventListener('click',()=>{ api('staff.invite',{ids:[id]},{silent:1,quiet:1}).then(()=>refreshEv()).catch(()=>{}); });
+    $('#sDel',sh).onclick=async()=>{ if(!await confirmSheet('Rimuovere '+s.name+'?','Verranno cancellate anche presenze, pause e feedback di questa persona per l\'evento.','Rimuovi')) return; try{ await api('staff.delete',{id}); toast('Rimosso'); await refreshEv(); }catch(err){} };
+  }
+}
+function parseBulk(text, defRole){
+  return text.split(/\n/).map(l=>l.trim()).filter(Boolean).map(line=>{
+    let parts=line.split(/\t|;|\|/); if(parts.length===1 && line.includes(',')) parts=line.split(',');
+    const o={name:'',email:'',phone:'',role:''};
+    parts.map(p=>p.trim()).filter(Boolean).forEach(p=>{
+      if(!o.email && /@/.test(p)) o.email=p;
+      else if(!o.phone && /^[+()\d\s.\-\/]{6,}$/.test(p) && /\d{6,}/.test(p.replace(/\D/g,''))) o.phone=p;
+      else if(!o.name) o.name=p;
+      else if(!o.role) o.role=p;
+    });
+    if(!o.role) o.role=defRole||'';
+    return o;
+  }).filter(o=>o.name && !/^nome$/i.test(o.name));
+}
+function bulkSheet(){
+  const e=S.ev.event;
+  const sh=openSheet(`<h3>Incolla lista staff</h3><p class="sub">Un nominativo per riga. Puoi copiare direttamente da Excel o Google Sheets.<br>Formato: <b>Nome Cognome; email; telefono; ruolo</b> (email, telefono e ruolo facoltativi, in qualsiasi ordine)</p>
+    <textarea class="input" id="bT" style="min-height:170px" placeholder="Giulia Rossi; giulia@email.it; 333 1234567; Hostess&#10;Marco Bianchi; marco@email.it; Steward&#10;Sara Neri"></textarea>
+    <label class="field" style="margin-top:12px"><span>Ruolo predefinito (se non indicato)</span><input class="input" id="bR" placeholder="es. Hostess"></label>
+    <p class="hint">Dopo il salvataggio potrai inviare l'invito a ognuno su WhatsApp con un tocco.</p>
+    <div id="bP" class="hint" style="margin:0 2px 12px"></div>
+    <button class="btn accent" id="bS" disabled>Aggiungi</button>`);
+  const upd=()=>{ const l=parseBulk($('#bT',sh).value,$('#bR',sh).value); $('#bP',sh).innerHTML=l.length?`<b>${l.length}</b> nominativi riconosciuti · ${l.filter(x=>x.email).length} con email · ${l.filter(x=>x.phone).length} con telefono`:''; $('#bS',sh).disabled=!l.length; $('#bS',sh).textContent=l.length?'Aggiungi '+l.length+' nominativi':'Aggiungi'; };
+  $('#bT',sh).oninput=upd; $('#bR',sh).oninput=upd;
+  $('#bS',sh).onclick=async ev=>{ const list=parseBulk($('#bT',sh).value,$('#bR',sh).value); await withBtn(ev.target,async()=>{ try{ const r=await api('staff.save',{eventId:e.id,list}); closeSheet(); toast(r.created+' aggiunti allo staff'); await refreshEv(); if(S.ev.staff.some(x=>x.phone&&!x.invitedAt)) setTimeout(inviteSheet,350); }catch(err){} }); };
+}
+function inviteSheet(){
+  const e=S.ev.event, list=S.ev.staff.slice().sort((a,b)=>(!!a.invitedAt-!!b.invitedAt)||a.name.localeCompare(b.name));
+  const todo=list.filter(x=>x.phone&&!x.invitedAt).length;
+  const sh=openSheet(`<h3>Invita lo staff su WhatsApp</h3>
+    <p class="sub">Tocca <b>Invia</b>: si apre WhatsApp con il messaggio già pronto, con i dettagli dell'evento e il link all'app. ${todo?`<b>${todo}</b> da invitare.`:'Tutti invitati.'}</p>
+    <div class="list" style="gap:6px;margin-bottom:14px">${list.map(s=>`<div class="row" style="padding:10px 12px">
+      <div class="av" style="width:38px;height:38px">${initials(s.name)}</div>
+      <div class="row-main" style="cursor:default"><b>${esc(s.name)}</b><span>${s.phone?esc(s.phone):'Nessun telefono'}${s.invitedAt?' · invitato':''}</span></div>
+      ${s.phone?`<a class="btn sm ${s.invitedAt?'ghost':''}" style="${s.invitedAt?'':'background:#25d366'}" target="_blank" rel="noopener" data-inv="${s.id}" href="${attr(waLink(s.phone,inviteText(s,e)))}">${I.wa}${s.invitedAt?'Reinvia':'Invia'}</a>`:`<button class="btn sm ghost" data-edit="${s.id}">Aggiungi tel.</button>`}
+    </div>`).join('')}</div>
+    <button class="btn ghost" id="grpCopy">Copia messaggio per un gruppo WhatsApp</button>`);
+  $$('[data-inv]',sh).forEach(a=>a.addEventListener('click',()=>{ const id=a.dataset.inv; a.innerHTML=I.check+'Inviato'; a.classList.add('ghost'); a.style.background='';
+    api('staff.invite',{ids:[id]},{silent:1,quiet:1}).then(()=>refreshEv()).catch(()=>{}); }));
+  $$('[data-edit]',sh).forEach(b=>b.onclick=()=>staffForm(b.dataset.edit));
+  $('#grpCopy',sh).onclick=()=>{ navigator.clipboard.writeText(groupText(e)).then(()=>toast('Messaggio copiato: incollalo nel gruppo WhatsApp'),()=>toast('Copia non riuscita',1)); };
+}
+
+/* ---- tab Foto ---- */
+function tabFoto(){
+  const d=S.ev;
+  $('#tabBody').innerHTML=`
+    <div class="section-t"><h2>Foto evento</h2><span>${d.photos.length}</span></div>
+    <div class="photos">
+      <label class="upl">${I.cam}Carica<input type="file" accept="image/*" multiple class="hide" id="upF"></label>
+      ${d.photos.map(p=>`<div class="ph" onclick="photoSheet('${p.id}')"><img loading="lazy" src="${attr(p.thumb)}" alt=""><small>${esc(p.author)}</small></div>`).join('')}
+    </div>
+    ${d.photos.length?'':'<p class="hint" style="margin-top:12px">Qui trovi le foto caricate dall\'agenzia e dallo staff. Sono salvate anche nella cartella Drive dell\'evento.</p>'}`;
+  $('#upF').onchange=ev=>uploadFiles(ev.target.files,{eventId:d.event.id},refreshEv);
+}
+function photoSheet(pid){
+  const list=S.ev?S.ev.photos:[]; const myList=S.my?S.my.photos:[];
+  const p=list.find(x=>x.id===pid)||myList.find(x=>x.id===pid); if(!p) return;
+  const canDel=isAdmin()||p.userId===S.user.id;
+  const sh=openSheet(`<div class="lightbox"><img src="${attr(p.full)}" alt=""></div>
+    <p style="margin:12px 2px 4px"><b>${esc(p.author)}</b> · ${fDay(p.createdAt.slice(0,10))} ${hm(p.createdAt)}</p>
+    ${p.caption?`<p style="margin:0 2px 12px">${esc(p.caption)}</p>`:''}
+    <div class="btns" style="margin-top:12px"><a class="btn ghost" href="${attr(p.link)}" target="_blank">Apri su Drive</a>${canDel?`<button class="btn danger" id="pDel">${I.trash}Elimina</button>`:''}</div>`);
+  const del=$('#pDel',sh); if(del) del.onclick=async()=>{ try{ await api('photo.delete',{id:pid}); toast('Foto eliminata'); closeSheet(); if(S.ev && location.hash.startsWith('#/event')) await refreshEv(); else if(S.my) await loadMyEvent(S.my.staff.id); }catch(e){} };
+}
+function resizeImage(file,max=1600,q=0.82){
+  return new Promise((res,rej)=>{
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{ const sc=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',q).split(',')[1]); };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('Formato immagine non supportato')); };
+    img.src=url;
+  });
+}
+async function uploadFiles(files, base, after){
+  files=Array.from(files||[]); if(!files.length) return;
+  let ok=0;
+  for(let i=0;i<files.length;i++){
+    toast('Caricamento foto '+(i+1)+' di '+files.length+'…');
+    try{ const data=await resizeImage(files[i]); await api('photo.upload',Object.assign({data,mime:'image/jpeg'},base)); ok++; }catch(e){ toast(e.message||'Errore caricamento',1); }
+  }
+  if(ok) toast(ok===1?'Foto caricata':ok+' foto caricate');
+  if(after) await after();
+}
+
+/* ---- tab Note ---- */
+function tabNote(){
+  const d=S.ev, staffName=id=>{ const s=d.staff.find(x=>x.id===id); return s?s.name:''; };
+  $('#tabBody').innerHTML=`
+    <div class="card" style="margin-top:12px"><textarea class="input" id="nT" placeholder="Scrivi una nota per l'evento (visibile solo all'agenzia)" style="min-height:70px"></textarea>
+      <button class="btn sm" id="nS" style="margin-top:8px">${I.send}Aggiungi nota</button></div>
+    <div class="section-t"><h2>Note e segnalazioni</h2><span>${d.notes.length}</span></div>
+    <div class="list">${d.notes.map(n=>`<div class="note ${n.kind}"><div class="note-h"><span><b>${esc(n.author)}</b>${n.authorRole!=='admin'?' · staff':''} · ${fDay(n.createdAt.slice(0,10))} ${hm(n.createdAt)}</span>
+      <span>${n.kind==='segnalazione'?'<span class="badge b-bad">Segnalazione</span>':''}<button class="del" data-ndel="${n.id}">${I.trash}</button></span></div><p>${esc(n.text)}</p></div>`).join('')||`<div class="empty">${I.note}<b>Nessuna nota</b>Le note e le segnalazioni dello staff compariranno qui.</div>`}</div>
+    ${d.feedback.length?`<div class="section-t"><h2>Feedback staff</h2><span>${d.feedback.length}</span></div>
+    <div class="list">${d.feedback.map(f=>`<div class="note" onclick="staffSheet('${f.staffId}')" style="cursor:pointer"><div class="note-h"><b>${esc(staffName(f.staffId))}</b><span>${f.rating?starsHtml(+f.rating,'sm'):''}</span></div>${f.text?`<p>${esc(f.text)}</p>`:''}<div class="note-h" style="margin:4px 0 0">${esc(f.by)} · ${fDay(f.createdAt.slice(0,10))}</div></div>`).join('')}</div>`:''}`;
+  $('#nS').onclick=async ev=>{ const text=$('#nT').value.trim(); if(!text) return; await withBtn(ev.target,async()=>{ try{ await api('note.add',{eventId:d.event.id,text}); toast('Nota aggiunta'); await refreshEv(); }catch(e){} }); };
+  $$('[data-ndel]').forEach(b=>b.onclick=async()=>{ if(!await confirmSheet('Eliminare la nota?','','Elimina')) return; try{ await api('note.delete',{id:b.dataset.ndel}); await refreshEv(); }catch(e){} });
+}
+
+/* ---- export CSV ---- */
+function exportSheet(){
+  const d=S.ev;
+  const sh=openSheet(`<h3>Esporta presenze</h3><p class="sub">File CSV apribile con Excel o Google Sheets.</p>
+    <div class="grid"><button class="btn" data-x="day">${I.dl}Solo ${fDay(S.evDate)}</button>${d.days.length>1?`<button class="btn ghost" data-x="all">${I.dl}Tutti i giorni (${d.days.length})</button>`:''}
+    <button class="btn ghost" data-x="copy">Copia negli appunti</button></div>`);
+  $$('[data-x]',sh).forEach(b=>b.onclick=()=>{ const t=b.dataset.x; const csv=buildCsv(t==='all'?d.days:[S.evDate]);
+    if(t==='copy'){ navigator.clipboard.writeText(csv.replace(/;/g,'\t')).then(()=>toast('Copiato: incolla in un foglio di calcolo'),()=>toast('Copia non riuscita',1)); return; }
+    downloadCsv(csv, (d.event.name+'_presenze'+(t==='all'?'':'_'+S.evDate)).replace(/[^\w\-]+/g,'_')+'.csv'); });
+}
+function buildCsv(days){
+  const d=S.ev, e=d.event, q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const out=[['Data','Nome','Ruolo','Telefono','Email','Turno','Stato','Arrivo','Arrivo segnato da','Uscita','Pause (min)','Dettaglio pause','Ore lavorate','Feedback medio'].map(q).join(';')];
+  days.forEach(day=>d.staff.forEach(s=>{
+    const x=stateOf(s,day), fb=d.feedback.filter(f=>f.staffId===s.id&&f.rating), avg=fb.length?(fb.reduce((t,f)=>t+ +f.rating,0)/fb.length).toFixed(1):'';
+    let worked=''; if(x.a&&x.a.arrivalAt&&x.a.exitAt){ const m=mins(x.a.arrivalAt,x.a.exitAt)-x.brMin; worked=(m/60).toFixed(2).replace('.',','); }
+    out.push([day,s.name,s.role,s.phone,s.email,shiftOf(s,e),ST_LABEL[x.st],hm(x.a&&x.a.arrivalAt),x.a&&x.a.arrivalAt?(x.a.arrivalBy==='staff'?'Staff (app)':'Agenzia'):'',hm(x.a&&x.a.exitAt),x.brMin||'',x.br.map(b=>hm(b.startAt)+'-'+(b.endAt?hm(b.endAt):'in corso')).join(', '),worked,avg].map(q).join(';'));
+  }));
+  return out.join('\r\n');
+}
+function downloadCsv(csv,name){
+  try{
+    const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast('File scaricato');
+  }catch(e){ toast('Download non disponibile: usa "Copia negli appunti"',1); }
+}
+
+/* =========================================================
+   ADMIN — UTENTI
+   ========================================================= */
+async function viewUsers(){
+  shell({title:'Utenti', sub:'Account registrati all\'app', tab:'users', body:spinner});
+  let d; try{ d=await api('users.list'); }catch(e){ return; }
+  S.users=d.users; renderUsers();
+}
+function renderUsers(){
+  const q=(S.uQ||'').toLowerCase(), list=S.users.filter(u=>!q||[u.name,u.email].join(' ').toLowerCase().includes(q));
+  $('#main').innerHTML=`<div class="search"><input class="input" id="uQ" placeholder="Cerca per nome o email" value="${attr(S.uQ||'')}">${I.search}</div>
+    <p class="hint">${S.users.filter(u=>u.role==='admin').length} admin · ${S.users.filter(u=>u.role!=='admin').length} staff</p>
+    <div class="list">${list.map(u=>`<div class="row" style="${u.active?'':'opacity:.55'}">
+      <div class="av" style="${u.role==='admin'?'background:var(--ink);color:#fff':''}">${initials(u.name)}</div>
+      <div class="row-main"><b>${esc(u.name)}</b><span>${esc(u.email)}</span><span class="meta">${u.lastLogin?'Ultimo accesso '+fDay(u.lastLogin.slice(0,10)):'Mai entrato'}${u.provider.includes('google')?' · Google':''}</span></div>
+      <div class="row-act" style="flex-direction:column;align-items:flex-end;gap:6px">
+        <select class="input" style="padding:7px 10px;font-size:13px;width:auto" data-role="${u.id}" ${u.id===S.user.id?'disabled':''}><option value="hostess" ${u.role!=='admin'?'selected':''}>Staff</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select>
+        <button class="link" style="font-size:12px" data-rc="${u.id}">Codice password</button>
+        ${u.id!==S.user.id?`<button class="link" style="font-size:12px" data-act="${u.id}">${u.active?'Disattiva':'Riattiva'}</button>`:''}
+      </div></div>`).join('')||'<div class="empty">Nessun utente</div>'}</div>`;
+  const inp=$('#uQ'); inp.oninput=()=>{ S.uQ=inp.value; const p=inp.selectionStart; renderUsers(); const n=$('#uQ'); n.focus(); n.setSelectionRange(p,p); };
+  $$('[data-role]').forEach(s=>s.onchange=async()=>{ try{ await api('users.save',{id:s.dataset.role,role:s.value}); toast('Ruolo aggiornato'); const u=S.users.find(x=>x.id===s.dataset.role); u.role=s.value; renderUsers(); }catch(e){ renderUsers(); } });
+  $$('[data-rc]').forEach(b=>b.onclick=()=>resetCodeSheet(b.dataset.rc));
+  $$('[data-act]').forEach(b=>b.onclick=async()=>{ const u=S.users.find(x=>x.id===b.dataset.act); try{ await api('users.save',{id:u.id,active:!u.active}); u.active=!u.active; toast(u.active?'Account riattivato':'Account disattivato'); renderUsers(); }catch(e){} });
+}
+
+async function resetCodeSheet(id){
+  let r; try{ r=await api('users.resetCode',{id}); }catch(e){ return; }
+  const msg=`Ciao ${r.name.split(' ')[0]}, ecco il codice per reimpostare la password di Staff NOW: *${r.code}*\nApri ${r.appUrl||appLink()} → "Password dimenticata?" e inserisci la tua email (${r.email}), il codice e la nuova password. Il codice vale 24 ore.`;
+  const sh=openSheet(`<h3>Codice per ${esc(r.name)}</h3><p class="sub">Valido 24 ore. Mandalo alla persona: lo inserisce in "Password dimenticata?" nella schermata di accesso.</p>
+    <div class="card" style="text-align:center;font-size:40px;font-weight:800;letter-spacing:8px;margin-bottom:14px">${r.code}</div>
+    <div class="grid">${r.phone?`<a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="${attr(waLink(r.phone,msg))}">${I.wa}Invia su WhatsApp a ${esc(r.phone)}</a>`:'<p class="hint">Nessun telefono registrato per questa persona: copia il messaggio e invialo tu.</p>'}
+    <button class="btn ghost" id="rcCopy">Copia messaggio</button></div>`);
+  $('#rcCopy',sh).onclick=()=>navigator.clipboard.writeText(msg).then(()=>toast('Messaggio copiato'),()=>toast('Copia non riuscita',1));
+}
+
+/* =========================================================
+   ADMIN — RICHIESTE DAL SITO
+   ========================================================= */
+async function viewLeads(){
+  shell({title:'Richieste', sub:'Contatti arrivati dal sito', tab:'leads', body:spinner,
+    right:`<button class="icon-btn" onclick="viewLeads()" aria-label="Aggiorna">${I.refresh}</button>`});
+  let d; try{ d=await api('leads.list'); }catch(e){ return; }
+  const L={nuovo:['Nuova','b-bad'],contattato:['Contattato','b-warn'],chiuso:['Chiusa','b-ok']};
+  $('#main').innerHTML = d.leads.length ? `<div class="list">${d.leads.map(l=>`<div class="note" style="border-left-color:${l.status==='chiuso'?'var(--ok)':l.status==='contattato'?'var(--warn)':'var(--accent)'}">
+      <div class="note-h"><span><b>${esc(l.name)}</b>${l.company?' · '+esc(l.company):''}</span><span class="badge ${(L[l.status]||L.nuovo)[1]}">${(L[l.status]||L.nuovo)[0]}</span></div>
+      <div class="note-h" style="margin-bottom:6px"><span>${fDay(l.createdAt.slice(0,10))} ${hm(l.createdAt)} · pacchetto ${esc(l.plan||'-')}</span></div>
+      ${l.message?`<p style="margin-bottom:10px">${esc(l.message)}</p>`:''}
+      <div class="btns">
+        ${l.phone?`<a class="btn sm" style="background:#25d366" target="_blank" rel="noopener" href="${attr(waLink(l.phone,'Ciao '+l.name.split(' ')[0]+', ti scrivo da With You Agency per la tua richiesta su Staff NOW.'))}">${I.wa}WhatsApp</a><a class="btn sm ghost" href="tel:${attr(l.phone)}">${I.phone}${esc(l.phone)}</a>`:''}
+        <a class="btn sm ghost" href="mailto:${attr(l.email)}?subject=${encodeURIComponent('Staff NOW · la tua richiesta')}">${I.mail}${esc(l.email)}</a>
+        <select class="input" style="width:auto;padding:8px 10px;font-size:13px" data-ls="${l.id}">${Object.keys(L).map(k=>`<option value="${k}" ${l.status===k?'selected':''}>${L[k][0]}</option>`).join('')}</select>
+      </div></div>`).join('')}</div>` : `<div class="empty">${I.mail}<b>Nessuna richiesta</b>Le richieste inviate dal modulo contatti del sito compariranno qui.</div>`;
+  $$('[data-ls]').forEach(sel=>sel.onchange=async()=>{ try{ await api('leads.save',{id:sel.dataset.ls,status:sel.value}); toast('Stato aggiornato'); viewLeads(); }catch(e){} });
+}
+
+/* =========================================================
+   PROFILO
+   ========================================================= */
+function viewProfile(){
+  const u=S.user;
+  shell({title:'Profilo', tab:'me', body:`
+    <div class="split">
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px"><div class="av" style="width:56px;height:56px;font-size:19px;background:var(--ink);color:#fff">${initials(u.name)}</div>
+      <div><b style="font-size:17px">${esc(u.name)}</b><br><span style="color:var(--muted);font-size:13.5px">${esc(u.email)}</span><br><span class="badge ${u.role==='admin'?'b-ink':'b-ok'}" style="margin-top:4px">${u.role==='admin'?'Admin agenzia':'Staff'}</span></div></div>
+      <form id="pF"><label class="field"><span>Nome e cognome</span><input class="input" name="name" value="${attr(u.name)}" required></label>
+      <label class="field"><span>Telefono</span><input class="input" name="phone" type="tel" value="${attr(u.phone)}"></label>
+      <button class="btn">Salva</button></form>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="section-t" style="margin-top:0"><h2>${u.hasPassword?'Cambia password':'Imposta una password'}</h2></div>
+      ${u.hasPassword?'':'<p class="hint" style="margin:0 2px 12px">Hai fatto l\'accesso con Google: puoi aggiungere una password per accedere anche con email.</p>'}
+      <form id="pwF">${u.hasPassword?`<label class="field"><span>Password attuale</span><input class="input" name="oldPassword" type="password" required autocomplete="current-password"></label>`:''}
+      <label class="field"><span>Nuova password</span><input class="input" name="password" type="password" minlength="6" required autocomplete="new-password"></label>
+      <button class="btn ghost">Aggiorna password</button></form>
+    </div>
+    </div>
+    <button class="btn danger" onclick="logout()">${I.logout}Esci</button>
+    <p class="hint" style="text-align:center;margin-top:18px">${esc(CONFIG.APP_NAME)} · With You Agency · info@withyouagency.it</p>`});
+  const save=async(ev,ok)=>{ ev.preventDefault(); const d=formData(ev.target); await withBtn(ev.target.querySelector('button'),async()=>{ try{ const r=await api('profile.save',d); S.user=r.user; store.set('sc_user',JSON.stringify(r.user)); toast(ok); viewProfile(); }catch(e){} }); };
+  $('#pF').onsubmit=ev=>save(ev,'Profilo aggiornato');
+  $('#pwF').onsubmit=ev=>save(ev,'Password aggiornata');
+}
+
+/* =========================================================
+   STAFF (HOSTESS) — I MIEI EVENTI
+   ========================================================= */
+async function viewMyEvents(){
+  shell({title:'I miei eventi', sub:'Ciao '+S.user.name.split(' ')[0], tab:isAdmin()?'events':'my', body:spinner,
+    right:`<button class="icon-btn" onclick="viewMyEvents()" aria-label="Aggiorna">${I.refresh}</button>`});
+  let d; try{ d=await api('my.events'); }catch(e){ $('#main').innerHTML='<div class="empty">Impossibile caricare gli eventi</div>'; return; }
+  const t=d.today;
+  const now=d.items.filter(i=>i.event.dateStart<=t&&i.event.dateEnd>=t);
+  const next=d.items.filter(i=>i.event.dateStart>t).sort((a,b)=>a.event.dateStart.localeCompare(b.event.dateStart));
+  const past=d.items.filter(i=>i.event.dateEnd<t).sort((a,b)=>b.event.dateStart.localeCompare(a.event.dateStart));
+  const card=(i,live)=>{ const e=i.event, s=i.staff, x=pd(e.dateStart), a=i.todayAtt;
+    let foot='';
+    if(live){ foot = a&&a.status==='presente'?`<span class="badge b-ok">${I.check}Arrivo ${hm(a.arrivalAt)}</span>`:a&&a.status==='uscito'?`<span class="badge b-ink">Turno concluso</span>`:`<span class="badge live">Segna arrivo</span>`; }
+    return `<a class="card ev-card" href="#/my/${s.id}">
+      <div class="ev-date"><div class="cal"><b>${x.getDate()}</b><small>${MM[x.getMonth()]}</small></div>
+      <div style="min-width:0;flex:1"><h3>${esc(e.name)}</h3><div class="ev-meta">${s.role?`<span>${esc(s.role)}</span>`:''}${e.location?`<span>${I.pin}${esc(e.location)}</span>`:''}</div></div></div>
+      <div class="ev-meta" style="margin-top:10px"><span>${I.cal}${fRange(e.dateStart,e.dateEnd)}</span>${shiftOf(s,e)?`<span>${I.clock}${shiftOf(s,e)}</span>`:''}</div>
+      ${foot?`<div class="ev-foot">${foot}<span class="link">Apri →</span></div>`:''}</a>`; };
+  $('#main').innerHTML = !d.items.length ? `<div class="empty" style="margin-top:10px">${I.cal}<b>Nessun evento assegnato</b>Quando l'agenzia ti inserirà nello staff di un evento con la tua email (<b>${esc(S.user.email)}</b>) lo vedrai qui.</div>`
+  : `${now.length?`<div class="section-t"><h2>Oggi</h2></div><div class="grid ev">${now.map(i=>card(i,1)).join('')}</div>`:''}
+     ${next.length?`<div class="section-t"><h2>Prossimi</h2><span>${next.length}</span></div><div class="grid ev">${next.map(i=>card(i)).join('')}</div>`:''}
+     ${past.length?`<div class="section-t"><h2>Passati</h2><span>${past.length}</span></div><div class="grid ev" style="opacity:.75">${past.map(i=>card(i)).join('')}</div>`:''}`;
+}
+
+/* ---- dettaglio evento lato staff ---- */
+async function viewMyEvent(staffId){
+  shell({title:'Evento', back:'/my', tab:isAdmin()?'events':'my', body:spinner});
+  S.myDate=null;
+  await loadMyEvent(staffId);
+}
+async function loadMyEvent(staffId){
+  let d; try{ d=await api('my.event',{staffId},{silent:!!S.my}); }catch(e){ $('#main').innerHTML='<div class="empty">Evento non disponibile</div>'; return; }
+  S.my=d;
+  if(!S.myDate || d.days.indexOf(S.myDate)<0) S.myDate = d.days.indexOf(d.today)>=0 ? d.today : (d.today<d.days[0]?d.days[0]:d.days[d.days.length-1]);
+  renderMyEvent();
+}
+function renderMyEvent(){
+  const d=S.my, e=d.event, s=d.staff, date=S.myDate;
+  const a=d.attendance.find(x=>x.date===date), br=d.breaks.filter(b=>b.date===date).sort((x,y)=>x.startAt.localeCompare(y.startAt)), open=br.find(b=>!b.endAt);
+  const isToday=date===d.today, future=date>d.today, selfCI=permCI(e), selfBR=permBR(e);
+  let status='';
+  if(future){
+    status=`<div class="card status-card"><div class="arr-ok" style="justify-content:center;text-align:center;flex-direction:column"><div class="ico" style="background:var(--bg);color:var(--ink2)">${I.cal}</div><b style="font-size:18px">In programma ${fDay(date)}</b><span>Il giorno dell'evento qui comparirà il pulsante per segnare il tuo arrivo.</span></div></div>`;
+  } else if((!a || !a.arrivalAt || a.status==='attesa' || a.status==='assente') && !selfCI){
+    status=`<div class="card status-card"><div class="tbox"><div class="trow todo"><div class="ico">${I.arrive}</div><div><span>Arrivo in location</span><b>non ancora registrato</b><small>Per questo evento lo registra l'agenzia: presentati al referente quando arrivi</small></div></div></div></div>`;
+  } else if(!a || !a.arrivalAt || a.status==='attesa' || a.status==='assente'){
+    status= isToday
+      ? `<div style="margin-top:14px"><button class="big-btn" id="ciBtn">${I.pin}Segna il mio arrivo<small>Registra l'orario attuale: ${nowHM()} · ${esc(e.location||'in location')}</small></button>
+         <div class="perm-note">${I.alert}<span>Premi solo quando sei in location: l'orario viene registrato in automatico e non è modificabile. Per correzioni contatta l'agenzia.</span></div></div>`
+      : `<div class="card status-card"><div class="tbox"><div class="trow todo"><div class="ico">${I.arrive}</div><div><span>Arrivo in location</span><b>non registrato</b><small>Per correzioni su ${fDay(date)} contatta l'agenzia</small></div></div></div></div>`;
+  } else {
+    const done=a.status==='uscito';
+    status=`<div class="card status-card">
+      <div class="tbox">
+        <div class="trow in"><div class="ico">${I.arrive}</div><div><span>Arrivo in location</span><b>${hm(a.arrivalAt)}</b><small>${a.arrivalBy==='staff'?'segnato da te':'segnato dall\'agenzia'}</small></div></div>
+        ${done?`<div class="trow out"><div class="ico">${I.leave}</div><div><span>Fine turno</span><b>${hm(a.exitAt)}</b><small>${fMin(Math.max(0,mins(a.arrivalAt,a.exitAt)-br.reduce((t,b)=>t+mins(b.startAt,b.endAt),0)))} di lavoro, pause escluse</small></div></div>`
+        :`<div class="trow todo"><div class="ico">${I.leave}</div><div><span>Fine turno</span><b>non ancora segnata</b><small>${(s.timeEnd||e.timeEnd)?'prevista alle '+(s.timeEnd||e.timeEnd):'premi “Segna fine turno” quando finisci'}</small></div></div>`}
+      </div>
+      ${open?`<div class="trow pause" style="margin-top:10px"><div class="ico">${I.coffee}</div><div><span>In pausa</span><b>dalle ${hm(open.startAt)}</b><small style="color:var(--pause)">da <span data-since="${open.startAt}">${fMin(mins(open.startAt))}</span></small></div></div>`:''}
+      ${selfBR&&isToday&&!done?`<button class="btn pause-btn ${open?'':'ghost'}" id="brSelf" style="margin-top:14px;padding:16px">${I.coffee}${open?'Termina pausa':'Inizia pausa'}</button>`:''}
+      ${selfCI&&!done&&isToday?`<button class="btn" id="coBtn" style="margin-top:10px;padding:16px">${I.door}Segna fine turno</button>`:''}
+      <div class="perm-note">${I.alert}<span>${!selfCI&&!selfBR?'Arrivo, fine turno e pause sono registrati dall\'agenzia.':!selfCI?'Arrivo e fine turno sono registrati dall\'agenzia.':!selfBR?'Le pause sono registrate dall\'agenzia.':''} Gli orari non sono modificabili dall'app: per correzioni contatta l'agenzia.</span></div>
+      </div>`;
+  }
+  shell({title:e.name, sub:s.role||fRange(e.dateStart,e.dateEnd), back:'/my', tab:isAdmin()?'events':'my',
+    right:`<button class="icon-btn" onclick="loadMyEvent('${s.id}')" aria-label="Aggiorna">${I.refresh}</button>`,
+    body:`
+    <div class="split"><div>
+    <div class="hero">
+      <h2>${esc(e.name)}</h2>
+      <div class="ev-meta">${e.client?`<span>${esc(e.client)}</span>`:''}<span>${fRange(e.dateStart,e.dateEnd)}</span></div>
+      <dl class="kv">
+        ${s.role?`<dt>Ruolo</dt><dd>${esc(s.role)}</dd>`:''}
+        ${shiftOf(s,e)?`<dt>Turno</dt><dd>${shiftOf(s,e)}</dd>`:''}
+        ${e.breaks?`<dt>Pause</dt><dd>${esc(e.breaks)}</dd>`:''}
+        ${e.location||e.address?`<dt>Location</dt><dd><a href="${mapsUrl(e)}" target="_blank">${esc([e.location,e.address].filter(Boolean).join(' — '))} ↗</a></dd>`:''}
+      </dl>
+    </div>
+    ${d.days.length>1?`<div class="chips day-sel">${d.days.map(x=>`<button class="chip ${x===date?'on':''}" onclick="S.myDate='${x}';renderMyEvent()">${fDay(x)}${x===d.today?' · oggi':''}</button>`).join('')}</div>`:''}
+    ${status}
+    ${br.some(b=>b.endAt)?`<div class="section-t"><h2>Pause fatte</h2><span>totale ${fMin(br.filter(b=>b.endAt).reduce((t,b)=>t+mins(b.startAt,b.endAt),0))}</span></div>
+      <div>${br.filter(b=>b.endAt).map(b=>breakRow(b)).join('')}</div>`:''}
+    ${e.notes?`<div class="section-t"><h2>Briefing</h2></div><div class="card" style="white-space:pre-wrap">${esc(e.notes)}</div>`:''}
+    </div><div>
+    <div class="section-t"><h2>Le mie foto</h2><span>${d.photos.length}</span></div>
+    <div class="photos"><label class="upl">${I.cam}Carica foto<input type="file" accept="image/*" multiple class="hide" id="myUp"></label>
+      ${d.photos.map(p=>`<div class="ph" onclick="photoSheet('${p.id}')"><img loading="lazy" src="${attr(p.thumb)}" alt=""></div>`).join('')}</div>
+    <div class="section-t"><h2>Invia una nota all'agenzia</h2></div>
+    <div class="card">
+      <div class="seg" id="nk" style="margin-bottom:10px"><button class="on" data-k="nota">${I.note}Nota</button><button data-k="segnalazione" style="display:flex;align-items:center;justify-content:center;gap:6px">${I.alert}Urgente</button></div>
+      <textarea class="input" id="myN" placeholder="Es. materiali mancanti, cambio postazione, problemi in location…" style="min-height:80px"></textarea>
+      <button class="btn accent" id="myNS" style="margin-top:10px">${I.send}Invia</button>
+    </div>
+    ${d.notes.length?`<div class="section-t"><h2>Note inviate</h2></div><div class="list">${d.notes.map(n=>`<div class="note ${n.kind}"><div class="note-h"><span>${fDay(n.createdAt.slice(0,10))} ${hm(n.createdAt)}</span>${n.kind==='segnalazione'?'<span class="badge b-bad">Urgente</span>':''}</div><p>${esc(n.text)}</p></div>`).join('')}</div>`:''}
+    </div></div>`});
+
+  const ci=$('#ciBtn'); if(ci) ci.onclick=()=>withBtn(ci,async()=>{
+    ci.querySelector('small').textContent='Registrazione in corso…';
+    const pos=await getPos();
+    try{ await api('my.checkin',Object.assign({staffId:s.id},pos||{})); toast('Arrivo registrato ✓'); if(navigator.vibrate) navigator.vibrate(60); await loadMyEvent(s.id); }catch(e){ ci.querySelector('small').textContent='Riprova'; }
+  });
+  const bs=$('#brSelf'); if(bs) bs.onclick=()=>withBtn(bs,async()=>{ try{ const r=await api('my.break',{staffId:s.id}); toast(r.running?'Pausa iniziata alle '+hm(r.break.startAt):'Pausa '+hm(r.break.startAt)+' → '+hm(r.break.endAt)+' ('+fMin(mins(r.break.startAt,r.break.endAt))+')'); if(navigator.vibrate) navigator.vibrate(40); await loadMyEvent(s.id); }catch(e){} });
+  const co=$('#coBtn'); if(co) co.onclick=async()=>{ if(!await confirmSheet('Terminare il turno?','Verrà registrata la fine turno alle '+nowHM()+'. L\'orario non sarà più modificabile dall\'app.','Fine turno',false)) return; try{ await api('my.checkout',{staffId:s.id}); toast('Turno concluso, grazie!'); await loadMyEvent(s.id); }catch(e){} };
+  $('#myUp').onchange=ev=>uploadFiles(ev.target.files,{eventId:e.id},()=>loadMyEvent(s.id));
+  let kind='nota';
+  $$('#nk button').forEach(b=>b.onclick=()=>{ kind=b.dataset.k; $$('#nk button').forEach(x=>x.classList.toggle('on',x===b)); });
+  $('#myNS').onclick=ev=>{ const text=$('#myN').value.trim(); if(!text) return toast('Scrivi il testo',1); withBtn(ev.target,async()=>{ try{ await api('note.add',{eventId:e.id,text,kind}); toast(kind==='segnalazione'?'Segnalazione inviata all\'agenzia':'Nota inviata'); await loadMyEvent(s.id); }catch(e){} }); };
+}
+function getPos(){
+  return new Promise(res=>{
+    if(!navigator.geolocation) return res(null);
+    const t=setTimeout(()=>res(null),6000);
+    try{ navigator.geolocation.getCurrentPosition(p=>{ clearTimeout(t); res({lat:p.coords.latitude,lng:p.coords.longitude}); },()=>{ clearTimeout(t); res(null); },{enableHighAccuracy:true,timeout:5500,maximumAge:60000}); }catch(e){ clearTimeout(t); res(null); }
+  });
+}
+
+/* ---------------- timer pause ---------------- */
+setInterval(()=>$$('[data-since]').forEach(el=>el.textContent=fMin(mins(el.dataset.since))),20000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && S.ev && location.hash.startsWith('#/event/') && !$('#sheet')) viewEvent(S.ev.event.id,true); });
+
+/* ---------------- avvio ---------------- */
+(async function init(){
+  loadCfg();
+  if(S.token){
+    try{ const r=await api('auth.me',{}, {silent:1,quiet:1}); S.user=r.user; store.set('sc_user',JSON.stringify(r.user)); }
+    catch(e){ if(!S.user){ S.token=null; } }
+  }
+  route();
+})();
+</script>
+</body>
+</html>
