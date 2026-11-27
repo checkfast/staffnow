@@ -358,7 +358,7 @@ window.DEMO = (function(){
 const APP = {
   NAME: 'Staff NOW',
   SENDER_NAME: 'With You Agency',
-  REPLY_TO: 'agenziawithyou@gmail.com',
+  REPLY_TO: 'staffnow@checkfast.it',
   TZ: 'Europe/Rome',
   SESSION_DAYS: 30,
   MAX_PHOTO_MB: 8,
@@ -383,7 +383,9 @@ const CONFIG_DEFAULTS = [
   ['ADMIN_EMAILS', 'agenziawithyou@gmail.com', 'Email con ruolo ADMIN (agenzia), separate da virgola'],
   ['APP_URL', 'https://staffnow.checkfast.it/app/', 'Link dell\'app inserito nei messaggi WhatsApp di invito (https://staffnow.checkfast.it/app/)'],
   ['GOOGLE_CLIENT_ID', '', 'Client ID OAuth per "Accedi con Google" (facoltativo)'],
-  ['PHOTO_FOLDER_ID', '', 'Cartella Drive delle foto (creata automaticamente da setup)']
+  ['PHOTO_FOLDER_ID', '', 'Cartella Drive delle foto (creata automaticamente da setup)'],
+  ['NOTIFY_EMAIL', 'staffnow@checkfast.it', 'Avvisi amministrativi: nuove richieste dal sito e segnalazioni urgenti dello staff'],
+  ['NOTIFY_FROM', 'staffnow@checkfast.it', 'Mittente degli avvisi: deve essere un indirizzo "Invia messaggi come" del Gmail del progetto']
 ];
 
 /* ============================================================
@@ -1095,6 +1097,12 @@ function noteAdd_(p, u) {
   }
   const kind = p.kind === 'segnalazione' ? 'segnalazione' : 'nota';
   const n = insert_('Notes', { eventId: e.id, staffId: staffId, userId: u.id, author: u.name, authorRole: u.role, kind: kind, text: text, createdAt: now_() });
+  if (u.role !== 'admin' && kind === 'segnalazione') {
+    notifyAdmin_('⚠️ Segnalazione urgente · ' + e.name,
+      '<p><b>' + esc_(u.name) + '</b> ha inviato una segnalazione urgente per <b>' + esc_(e.name) + '</b>:</p>' +
+      '<p style="padding:12px 16px;background:#fff4f1;border-left:4px solid #ff5a36">' + esc_(text).replace(/\n/g, '<br>') + '</p>' +
+      '<p style="color:#6b7280">' + now_() + '</p>');
+  }
   return { note: pick_(n) };
 }
 function noteDelete_(p) {
@@ -1268,6 +1276,11 @@ function leadCreate_(p) {
     createdAt: now_(), name: name, company: clean_(p.company, 120), email: email, phone: clean_(p.phone, 30),
     plan: clean_(p.plan, 40), message: cleanML_(p.message, 3000), source: clean_(p.source, 80), status: 'nuovo'
   });
+  notifyAdmin_('Nuova richiesta Staff NOW: ' + name + (lead.company ? ' (' + lead.company + ')' : '') + ' · ' + (lead.plan || '-'),
+    '<p><b>' + esc_(name) + '</b>' + (lead.company ? ' · ' + esc_(lead.company) : '') + '</p>' +
+    '<p>Email: ' + esc_(email) + '<br>Telefono: ' + esc_(lead.phone || '-') + '<br>Pacchetto: ' + esc_(lead.plan || '-') + '</p>' +
+    (lead.message ? '<p style="white-space:pre-wrap;padding:12px;background:#f4f2ee">' + esc_(lead.message) + '</p>' : '') +
+    '<p style="color:#6b7280">Gestisci la richiesta dalla pagina Richieste dell\'app.</p>', email);
   return { ok: true };
 }
 
@@ -1310,6 +1323,27 @@ function myBreak_(p, u) {
   if (!a || a.status !== 'presente') throw new Error(a && a.status === 'uscito' ? 'Il turno è già concluso' : 'Segna prima il tuo arrivo');
   const b = insert_('Breaks', { staffId: c.s.id, eventId: c.s.eventId, date: date, startAt: now_(), endAt: '', by: u.name + ' (app)' });
   return { break: pick_(b), running: true };
+}
+
+/* ============================================================
+ *  AVVISI AMMINISTRATIVI (pochi, solo verso l'agenzia)
+ *  Mittente: staffnow@checkfast.it se configurato come "Invia messaggi come"
+ *  nel Gmail del progetto; altrimenti l'indirizzo Gmail predefinito.
+ * ============================================================ */
+function notifyAdmin_(subject, html, replyTo) {
+  const to = cfg_('NOTIFY_EMAIL') || 'staffnow@checkfast.it';
+  const from = cfg_('NOTIFY_FROM') || 'staffnow@checkfast.it';
+  try {
+    const opts = { htmlBody: '<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#14213d">' + html + '</div>', name: APP.NAME };
+    if (replyTo) opts.replyTo = replyTo;
+    if (GmailApp.getAliases().indexOf(from) >= 0) opts.from = from;
+    GmailApp.sendEmail(to, subject, '', opts);
+  } catch (e) { /* l'avviso è facoltativo: il dato resta comunque nel foglio */ }
+}
+
+/** Esegui una volta per verificare gli avvisi (manda un'email di prova) */
+function testAvvisi() {
+  notifyAdmin_('Staff NOW · prova avvisi', '<p>Se leggi questa email, gli avvisi amministrativi di Staff NOW funzionano.</p>');
 }
 
 /* ---------- adattamenti demo ---------- */
@@ -2123,7 +2157,7 @@ function viewProfile(){
     </div>
     </div>
     <button class="btn danger" onclick="logout()">${I.logout}Esci</button>
-    <p class="hint" style="text-align:center;margin-top:18px">${esc(CONFIG.APP_NAME)} · With You Agency · info@withyouagency.it</p>`});
+    <p class="hint" style="text-align:center;margin-top:18px">${esc(CONFIG.APP_NAME)} · With You Agency · staffnow@checkfast.it</p>`});
   const save=async(ev,ok)=>{ ev.preventDefault(); const d=formData(ev.target); await withBtn(ev.target.querySelector('button'),async()=>{ try{ const r=await api('profile.save',d); S.user=r.user; store.set('sc_user',JSON.stringify(r.user)); toast(ok); viewProfile(); }catch(e){} }); };
   $('#pF').onsubmit=ev=>save(ev,'Profilo aggiornato');
   $('#pwF').onsubmit=ev=>save(ev,'Password aggiornata');
