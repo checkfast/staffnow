@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#14213d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Staff NOW · Demo</title>
+<title>StaffNOW · Demo</title>
+<link rel="icon" type="image/png" sizes="32x32" href="https://staffnow.checkfast.it/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="https://staffnow.checkfast.it/assets/icon-180.png">
+<link rel="manifest" href="https://staffnow.checkfast.it/app/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="StaffNOW">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -204,6 +208,11 @@ textarea.input{min-height:96px;resize:vertical}
 #stSeg button.on[data-s=presente]{background:var(--ok)}
 #stSeg button.on[data-s=assente]{background:var(--bad)}
 #stSeg button.on[data-s=uscito]{background:var(--out)}
+.geo{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;text-decoration:none;background:var(--bg);color:var(--muted);white-space:nowrap}
+.geo svg{width:12px;height:12px}
+.geo.ok{background:var(--ok-soft);color:var(--ok)}.geo.warn{background:var(--warn-soft);color:#b46d00}.geo.bad{background:var(--bad-soft);color:var(--bad)}
+.hint .geo{font-size:12.5px;padding:2px 8px}
+.wm{font-weight:500;letter-spacing:-.02em}.wm b{font-weight:800;color:var(--accent)}
 .spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;margin:50px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 
@@ -378,6 +387,7 @@ window.DEMO = (function(){
   const mkFolder=()=>({id:'FD'+(++fid),getId(){return this.id},getUrl(){return '#'},createFolder(){return mkFolder()},setSharing(){},setTrashed(){},
     createFile(b){const id='FILE'+(++fid);files[id]='data:'+b.m+';base64,'+b.b64;return{getId(){return id},setSharing(){},setDescription(){},setTrashed(){delete files[id]}}}});
   const SpreadsheetApp={openById:()=>SS,getActiveSpreadsheet:()=>SS,create:()=>SS};
+  const Maps={newGeocoder(){ const g={setRegion(){return g},setLanguage(){return g},geocode(q){ return q?{status:'OK',results:[{geometry:{location:{lat:41.13490,lng:16.84340}}}]}:{status:'ZERO_RESULTS',results:[]}; }}; return g; }};
   const PropertiesService={getScriptProperties:()=>({getProperty:k=>props[k]||null,setProperty:(k,v)=>props[k]=v})};
   const CacheService={getScriptCache:()=>({get:k=>cache[k]||null,put:(k,v)=>cache[k]=v,remove:k=>delete cache[k]})};
   const LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})};
@@ -406,7 +416,7 @@ window.DEMO = (function(){
  */
 
 const APP = {
-  NAME: 'Staff NOW',
+  NAME: 'StaffNOW',
   SENDER_NAME: 'With You Agency',
   REPLY_TO: 'staffnow@checkfast.it',
   TZ: 'Europe/Rome',
@@ -418,9 +428,9 @@ const APP = {
 const SCHEMA = {
   Users:      ['id','email','name','phone','role','provider','passHash','salt','resetCode','resetExp','active','createdAt','lastLogin','agencyId'],
   Sessions:   ['token','userId','createdAt','expiresAt'],
-  Events:     ['id','name','client','location','address','dateStart','dateEnd','timeStart','timeEnd','breaks','staffCount','notes','status','selfCheckin','selfBreaks','folderId','createdBy','createdAt','updatedAt','agencyId'],
+  Events:     ['id','name','client','location','address','dateStart','dateEnd','timeStart','timeEnd','breaks','staffCount','notes','status','selfCheckin','selfBreaks','folderId','createdBy','createdAt','updatedAt','agencyId','geoLat','geoLng'],
   Staff:      ['id','eventId','name','email','phone','role','timeStart','timeEnd','notes','invitedAt','createdAt','userId'],
-  Attendance: ['id','staffId','eventId','date','status','arrivalAt','arrivalBy','lat','lng','exitAt','updatedAt','updatedBy'],
+  Attendance: ['id','staffId','eventId','date','status','arrivalAt','arrivalBy','lat','lng','exitAt','updatedAt','updatedBy','exitLat','exitLng'],
   Breaks:     ['id','staffId','eventId','date','startAt','endAt','by'],
   Feedback:   ['id','staffId','eventId','rating','text','by','createdAt'],
   Notes:      ['id','eventId','staffId','userId','author','authorRole','kind','text','createdAt'],
@@ -454,7 +464,7 @@ const INVITE_DEFAULT = [
   '👤 Ruolo: {ruolo}',
   '☕ Pause: {pause}',
   '',
-  'Apri il tuo link personale per accedere a Staff NOW, segnare arrivo e pause, inviare foto e note:',
+  'Apri il tuo link personale per accedere a StaffNOW, segnare arrivo e pause, inviare foto e note:',
   '{link}',
   '',
   'A presto!',
@@ -466,7 +476,7 @@ const GROUP_DEFAULT = [
   '📍 {luogo}',
   '☕ Pause: {pause}',
   '',
-  'Ognuno di voi riceverà il proprio link personale per accedere a Staff NOW e segnare arrivo e pause.',
+  'Ognuno di voi riceverà il proprio link personale per accedere a StaffNOW e segnare arrivo e pause.',
   '',
   '{agenzia}'
 ].join('\n');
@@ -580,7 +590,7 @@ function doGet(e) {
   let url = 'https://staffnow.checkfast.it/app/';
   try { url = cfg_('APP_URL') || url; } catch (err) {}
   return HtmlService.createHtmlOutput(
-    '<div style="font-family:sans-serif;padding:40px;text-align:center"><h2>Staff NOW</h2>' +
+    '<div style="font-family:sans-serif;padding:40px;text-align:center"><h2>StaffNOW</h2>' +
     '<p><a href="' + url + '" target="_top" style="font-size:18px">Apri l\'app →</a></p></div>' +
     '<script>try{window.top.location.href=' + JSON.stringify(url) + '}catch(e){}<\/script>')
     .setTitle(APP.NAME)
@@ -838,8 +848,8 @@ function agencyState_(ag) {
   const left = isEvento ? Math.max(0, bought - created) : null;
   const readOnly = blocked || expired;
   let message = '';
-  if (blocked) message = 'Account sospeso: l\'app è in sola lettura. Per riattivarlo contatta Staff NOW (staffnow@checkfast.it).';
-  else if (expired) message = 'Abbonamento scaduto il ' + exp.split('-').reverse().join('/') + ': l\'app è in sola lettura. Per rinnovare contatta Staff NOW (staffnow@checkfast.it).';
+  if (blocked) message = 'Account sospeso: l\'app è in sola lettura. Per riattivarlo contatta StaffNOW (staffnow@checkfast.it).';
+  else if (expired) message = 'Abbonamento scaduto il ' + exp.split('-').reverse().join('/') + ': l\'app è in sola lettura. Per rinnovare contatta StaffNOW (staffnow@checkfast.it).';
   const status = blocked ? 'bloccato' : expired ? 'scaduto' : (days !== null && days <= 30) ? 'in scadenza' : (isEvento && left === 0) ? 'eventi esauriti' : 'attivo';
   return { readOnly: readOnly, blocked: blocked, expired: expired, expiry: exp, days: days, status: status, message: message,
     pacchetto: clean_(ag.pacchetto), isEvento: isEvento, bought: bought, created: created, left: left,
@@ -855,6 +865,23 @@ function evOwned_(eventId, u) {
   const e = find_('Events', function (x) { return x.id === eventId; });
   if (!e || !u || !u.agency || e.agencyId !== u.agency.id) throw new Error('Evento non trovato');
   return e;
+}
+/** Coordinate della location dell'evento (Google Maps). '-' = indirizzo non trovato */
+function geocode_(q) {
+  q = clean_(q, 300);
+  if (!q) return null;
+  try {
+    const r = Maps.newGeocoder().setRegion('it').setLanguage('it').geocode(q);
+    if (r && r.status === 'OK' && r.results && r.results.length) {
+      const l = r.results[0].geometry.location;
+      return { lat: String(Number(l.lat).toFixed(6)), lng: String(Number(l.lng).toFixed(6)) };
+    }
+  } catch (e) {}
+  return null;
+}
+function eventGeo_(e) {
+  const g = geocode_([e.address, e.location].filter(Boolean).join(', ')) || (e.address ? geocode_(e.location) : null);
+  return g ? { geoLat: g.lat, geoLng: g.lng } : { geoLat: '-', geoLng: '' };
 }
 function ownsEvent_(eventId, u) { try { evOwned_(eventId, u); return true; } catch (e) { return false; } }
 
@@ -1045,11 +1072,14 @@ function eventsSave_(p, u) {
   d.updatedAt = now_();
   if (p.id) {
     const e = evOwned_(p.id, u);
+    if ((d.location !== undefined && d.location !== e.location) || (d.address !== undefined && d.address !== e.address) || !e.geoLat) {
+      Object.assign(d, eventGeo_({ location: d.location !== undefined ? d.location : e.location, address: d.address !== undefined ? d.address : e.address }));
+    }
     update_('Events', e, d);
     return { event: pick_(e) };
   }
   const st = agencyState_(u.agency);
-  if (!st.canCreate) throw new Error(st.readOnly ? st.message : 'Hai usato tutti gli eventi del pacchetto acquistato. Per crearne altri contatta Staff NOW (staffnow@checkfast.it).');
+  if (!st.canCreate) throw new Error(st.readOnly ? st.message : 'Hai usato tutti gli eventi del pacchetto acquistato. Per crearne altri contatta StaffNOW (staffnow@checkfast.it).');
   d.agencyId = u.agency.id;
   setCfg_('EVENTS_CREATED@' + u.agency.id, String(st.created + 1));
   d.status = d.status || 'attivo';
@@ -1057,6 +1087,7 @@ function eventsSave_(p, u) {
   if (!d.selfBreaks) d.selfBreaks = 'no';
   d.createdBy = u.email;
   d.createdAt = now_();
+  Object.assign(d, (d.location || d.address) ? eventGeo_(d) : { geoLat: '-', geoLng: '' });
   d.folderId = '';
   return { event: pick_(insert_('Events', d)) };
 }
@@ -1093,6 +1124,7 @@ function desc_(k) { return function (a, b) { return String(b[k]).localeCompare(S
 
 function eventGet_(p, u) {
   const e = evOwned_(p.id, u);
+  if (!e.geoLat && (e.location || e.address)) { try { update_('Events', e, eventGeo_(e)); } catch (err) {} }
   const byEv = function (x) { return x.eventId === e.id; };
   const staff = filter_('Staff', byEv).map(function (x) { const o = pick_(x); o.inviteCode = inviteCode_(x.id); o.linked = !!x.userId; return o; })
     .sort(function (a, b) { return a.name.localeCompare(b.name); });
@@ -1273,7 +1305,7 @@ function attSet_(p, u) {
       closeOpenBreak_(s, date);
     }
     if (p.status === 'attesa' || p.status === 'assente') {
-      patch.arrivalAt = ''; patch.arrivalBy = ''; patch.exitAt = ''; patch.lat = ''; patch.lng = '';
+      patch.arrivalAt = ''; patch.arrivalBy = ''; patch.exitAt = ''; patch.lat = ''; patch.lng = ''; patch.exitLat = ''; patch.exitLng = '';
       closeOpenBreak_(s, date);
     }
   }
@@ -1525,7 +1557,9 @@ function myCheckout_(p, u) {
   if (!a || !a.arrivalAt || a.status === 'attesa' || a.status === 'assente') throw new Error('Segna prima il tuo arrivo');
   if (a.status === 'uscito') throw new Error('Fine turno già registrata. Per correzioni contatta l\'agenzia');
   closeOpenBreak_(c.s, date);
-  return { att: attUpsert_(c.s, date, { status: 'uscito', exitAt: clickTime_(p.clickAt) }, u.name) };
+  const patch = { status: 'uscito', exitAt: clickTime_(p.clickAt) };
+  if (p.lat && p.lng) { patch.exitLat = String(Number(p.lat).toFixed(5)); patch.exitLng = String(Number(p.lng).toFixed(5)); }
+  return { att: attUpsert_(c.s, date, patch, u.name) };
 }
 
 function esc_(s) {
@@ -1543,6 +1577,10 @@ function leadCreate_(p) {
   const email = normEmail_(p.email);
   if (!name) throw new Error('Inserisci nome e cognome');
   if (!validEmail_(email)) throw new Error('Inserisci un indirizzo email valido');
+  if (!clean_(p.company)) throw new Error('Inserisci il nome dell\'agenzia o azienda');
+  if (String(p.phone || '').replace(/\D/g, '').length < 6) throw new Error('Inserisci un numero di telefono valido');
+  if (!clean_(p.plan)) throw new Error('Scegli il pacchetto di interesse');
+  if (!clean_(p.message)) throw new Error('Scrivi un messaggio');
   if (!p.privacy) throw new Error('Per inviare la richiesta accetta l\'informativa privacy');
   const cache = CacheService.getScriptCache();
   if (cache.get('lead_' + email)) throw new Error('Richiesta già ricevuta: ti risponderemo a breve');
@@ -1551,7 +1589,7 @@ function leadCreate_(p) {
     createdAt: now_(), name: name, company: clean_(p.company, 120), email: email, phone: clean_(p.phone, 30),
     plan: clean_(p.plan, 40), message: cleanML_(p.message, 3000), source: clean_(p.source, 80), status: 'nuovo'
   });
-  notifyAdmin_('Nuova richiesta Staff NOW: ' + name + (lead.company ? ' (' + lead.company + ')' : '') + ' · ' + (lead.plan || '-'),
+  notifyAdmin_('Nuova richiesta StaffNOW: ' + name + (lead.company ? ' (' + lead.company + ')' : '') + ' · ' + (lead.plan || '-'),
     '<p><b>' + esc_(name) + '</b>' + (lead.company ? ' · ' + esc_(lead.company) : '') + '</p>' +
     '<p>Email: ' + esc_(email) + '<br>Telefono: ' + esc_(lead.phone || '-') + '<br>Pacchetto: ' + esc_(lead.plan || '-') + '</p>' +
     (lead.message ? '<p style="white-space:pre-wrap;padding:12px;background:#f4f2ee">' + esc_(lead.message) + '</p>' : '') +
@@ -1618,7 +1656,7 @@ function notifyAdmin_(subject, html, replyTo, toOverride) {
 
 /** Esegui una volta per verificare gli avvisi (manda un'email di prova) */
 function testAvvisi() {
-  notifyAdmin_('Staff NOW · prova avvisi', '<p>Se leggi questa email, gli avvisi amministrativi di Staff NOW funzionano.</p>');
+  notifyAdmin_('StaffNOW · prova avvisi', '<p>Se leggi questa email, gli avvisi amministrativi di StaffNOW funzionano.</p>');
 }
 
 /* ============================================================
@@ -1686,7 +1724,7 @@ function ownerReport_() {
     ['Account registrati', users.length]
   ];
   sh.clear();
-  sh.getRange(1, 1).setValue('Riepilogo Staff NOW').setFontSize(16).setFontWeight('bold');
+  sh.getRange(1, 1).setValue('Riepilogo StaffNOW').setFontSize(16).setFontWeight('bold');
   sh.getRange(2, 1).setValue('Si aggiorna da solo ogni giorno alle 7. Non scrivere qui: i dati si modificano nei fogli Clienti e Pagamenti.').setFontColor('#6b7280');
   sh.getRange(4, 1, kpi.length, 2).setValues(kpi);
   sh.getRange(4, 1, kpi.length, 1).setFontWeight('bold');
@@ -1713,13 +1751,13 @@ function dailyJob() {
   const li = function (r) { return '<li><b>' + esc_(r[0]) + '</b> · ' + esc_(r[2] || '-') + ' · scadenza ' + esc_(r[3]) + (r[5] !== '' ? ' (' + r[5] + ' gg)' : '') + '</li>'; };
   const soon = pick(function (r) { return r[4] === 'in scadenza'; }), exp = pick(function (r) { return r[4] === 'scaduto' || r[4] === 'bloccato'; }),
     out = pick(function (r) { return r[4] === 'eventi esauriti'; });
-  const html = '<h2 style="margin:0 0 6px">Staff NOW · riepilogo settimanale</h2>' +
+  const html = '<h2 style="margin:0 0 6px">StaffNOW · riepilogo settimanale</h2>' +
     '<p>Clienti attivi: <b>' + pick(function (r) { return r[4] === 'attivo' || r[4] === 'in scadenza'; }).length + '</b> · scaduti o bloccati: <b>' + exp.length + '</b></p>' +
     (soon.length ? '<h3>In scadenza nei prossimi 30 giorni</h3><ul>' + soon.map(li).join('') + '</ul>' : '<p>Nessun cliente in scadenza nei prossimi 30 giorni.</p>') +
     (exp.length ? '<h3>Scaduti o bloccati (sola lettura)</h3><ul>' + exp.map(li).join('') + '</ul>' : '') +
     (out.length ? '<h3>Pacchetto Evento esaurito</h3><ul>' + out.map(li).join('') + '</ul>' : '') +
     '<p><a href="' + ss_().getUrl() + '">Apri il foglio</a> per registrare pagamenti, rinnovi e blocchi.</p>';
-  notifyAdmin_('Staff NOW · clienti e scadenze della settimana', html);
+  notifyAdmin_('StaffNOW · clienti e scadenze della settimana', html);
 }
 
 /** Crea l'attivatore giornaliero (eseguito da setup) */
@@ -1756,6 +1794,9 @@ function installTriggers() {
     call({action:'att.set',token:A,p:{staffId:by('Martina Greco'),date:T,arrivalTime:'09:18'}});
     call({action:'att.set',token:A,p:{staffId:by('Francesca Lupo'),date:T,arrivalTime:'08:47'}});
     call({action:'att.set',token:A,p:{staffId:by('Davide Ferri'),date:T,status:'assente'}});
+    for(const k in _T) delete _T[k];
+    [['Sara Neri',41.13525,16.84395],['Martina Greco',41.11712,16.87190],['Francesca Lupo',41.13921,16.84671]].forEach(([n,la,ln])=>{
+      const a=all_('Attendance').find(x=>x.staffId===by(n)&&x.date===T); if(a) update_('Attendance',a,{arrivalBy:'staff',lat:String(la),lng:String(ln)}); });
     call({action:'break.save',token:A,p:{staffId:by('Sara Neri'),date:T,start:'11:00',end:'11:15'}});
     call({action:'feedback.add',token:A,p:{staffId:by('Luca Verdi'),rating:5,text:'Ottima gestione del team, sempre in anticipo.'}});
     call({action:'note.add',token:A,p:{eventId:ev.id,text:'Consegnati 40 badge e 2 radio al team leader.'}});
@@ -1786,7 +1827,7 @@ window.DEMO_API = b=>window.DEMO.api(b);
    ========================================================= */
 const CONFIG = {
   API_URL: '',
-  APP_NAME: 'Staff NOW',
+  APP_NAME: 'StaffNOW',
   POLL_SECONDS: 30
 };
 
@@ -1819,6 +1860,20 @@ function fMin(m){ if(m<60) return m+' min'; return Math.floor(m/60)+'h'+(m%60?' 
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function nowHM(){ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function shiftOf(s,e){ const a=s.timeStart||e.timeStart, b=s.timeEnd||e.timeEnd; return a ? a+(b?'–'+b:'') : ''; }
+/* distanza tra il punto del clic e la location dell'evento */
+function geoOk(v){ return v!==undefined && v!=='' && v!=='-' && !isNaN(Number(v)); }
+function distM(lat,lng,e){ if(!geoOk(lat)||!geoOk(lng)||!e||!geoOk(e.geoLat)||!geoOk(e.geoLng)) return null;
+  const R=6371000, r=x=>x*Math.PI/180, a=Number(lat), b=Number(lng), c=Number(e.geoLat), d=Number(e.geoLng);
+  const h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))); }
+function fDist(m){ return m<1000 ? (m<50?'meno di 50 m':Math.round(m/10)*10+' m') : (m/1000).toFixed(1).replace('.',',')+' km'; }
+function distLvl(m){ return m<=300?'ok':m<=1000?'warn':'bad'; }
+/* etichetta "a 80 m" colorata; senza location trovata solo "posizione" */
+function geoTag(lat,lng,e,long){
+  if(!geoOk(lat)||!geoOk(lng)) return '';
+  const m=distM(lat,lng,e), url=`https://maps.google.com/?q=${lat},${lng}`;
+  if(m===null) return `<a class="geo" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${I.pin}${long?'posizione':''}</a>`;
+  return `<a class="geo ${distLvl(m)}" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Apri il punto su Google Maps">${I.pin}${long?'a '+fDist(m)+' dalla location':fDist(m)}</a>`;
+}
 /* arrivo / fine turno fuori dall'orario concordato: chiede conferma e registra l'orario reale del clic */
 const SHIFT_TOL=10; // minuti di tolleranza
 function offShift(kind,s,e){
@@ -1851,7 +1906,7 @@ function busyOn(b){ if(!b) return; b.dataset.busy=(+b.dataset.busy||0)+1; b.clas
 function busyOff(b){ if(!b) return; const n=(+b.dataset.busy||1)-1; b.dataset.busy=n; if(n<=0){ b.classList.remove('is-busy'); delete b.dataset.busy; } }
 function loading(on){ loadN+=on?1:-1; $('#loader').className=loadN>0?'on':''; }
 
-function brandName(){ const n=esc(CONFIG.APP_NAME); return n.replace(/NOW$/,'<span style="color:var(--accent)">NOW</span>'); }
+function brandName(){ return '<span class="wm">Staff<b>NOW</b></span>'; }
 /* ---------------- icone ---------------- */
 const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const I = {
@@ -1960,8 +2015,8 @@ function nav(tab){
 function agencyBanner(){
   const a=isAdmin()&&S.user.agency; if(!a) return '';
   if(a.readOnly) return `<div class="ag-ban bad">${I.alert}<span>${esc(a.message)}</span></div>`;
-  if(a.days!==null && a.days!==undefined && a.days<=14) return `<div class="ag-ban warn">${I.alert}<span>Il tuo abbonamento scade ${a.days<=0?'oggi':'tra '+a.days+(a.days===1?' giorno':' giorni')} (${esc(fDay(a.expiry))}). Per rinnovare contatta Staff NOW: staffnow@checkfast.it</span></div>`;
-  if(a.isEvento && a.left<=1) return `<div class="ag-ban warn">${I.alert}<span>${a.left?'Ti resta 1 evento':'Hai usato tutti gli eventi'} del pacchetto. Per acquistarne altri contatta Staff NOW: staffnow@checkfast.it</span></div>`;
+  if(a.days!==null && a.days!==undefined && a.days<=14) return `<div class="ag-ban warn">${I.alert}<span>Il tuo abbonamento scade ${a.days<=0?'oggi':'tra '+a.days+(a.days===1?' giorno':' giorni')} (${esc(fDay(a.expiry))}). Per rinnovare contatta StaffNOW: staffnow@checkfast.it</span></div>`;
+  if(a.isEvento && a.left<=1) return `<div class="ag-ban warn">${I.alert}<span>${a.left?'Ti resta 1 evento':'Hai usato tutti gli eventi'} del pacchetto. Per acquistarne altri contatta StaffNOW: staffnow@checkfast.it</span></div>`;
   return '';
 }
 function shell({title, sub='', back='', right='', body='', tab='', fab=''}){
@@ -2159,7 +2214,7 @@ async function viewEventForm(id){
     <label class="field"><span>Pause previste</span><input class="input" name="breaks" value="${attr(e.breaks)}" placeholder="es. 13:00–13:45 pranzo · 2 pause da 15 min"></label>
     <label class="field"><span>Numero staff previsto</span><input class="input" type="number" min="0" inputmode="numeric" name="staffCount" value="${attr(e.staffCount)}"></label>
     <label class="field"><span>Location</span><input class="input" name="location" value="${attr(e.location)}" placeholder="es. Fiera Milano Rho, Pad. 4"></label>
-    <label class="field"><span>Indirizzo</span><input class="input" name="address" value="${attr(e.address)}"></label>
+    <label class="field"><span>Indirizzo</span><input class="input" name="address" value="${attr(e.address)}" placeholder="Via, numero, città"><small class="hint" style="display:block;margin-top:4px">Serve a mostrarti a che distanza dalla location lo staff segna arrivo e fine turno.</small></label>
     <div class="field"><span>Cosa può fare lo staff dall'app</span>
       <div class="card" style="box-shadow:none;border:1.5px solid var(--line);padding:4px 14px">
         <label class="sw"><input type="checkbox" name="selfCheckin" ${e.selfCheckin!=='no'?'checked':''}><div><b>Segnare arrivo e fine turno</b><small>Se disattivo, gli orari li registra solo l'agenzia</small></div></label>
@@ -2256,7 +2311,7 @@ function renderEvent(){
     <div class="stats">
       <div class="stat ok"><b>${cnt('presente')+cnt('pausa')}</b><span>Presenti</span></div>
       <div class="stat pause"><b>${cnt('pausa')}</b><span>In pausa</span></div>
-      <div class="stat wait"><b>${cnt('attesa')}</b><span>Attesi</span></div>
+      <div class="stat wait"><b>${cnt('attesa')}</b><span>In attesa</span></div>
       <div class="stat bad"><b>${cnt('assente')}</b><span>Assenti</span></div>
     </div>
     <div class="tabs">
@@ -2279,16 +2334,16 @@ function tabAppello(){
   $('#tabBody').innerHTML=`
     <div class="section-t"><h2>Appello · ${fDay(date)}</h2><span>${date===d.today?'aggiornamento automatico':''}</span></div>
     ${d.staff.length>8?`<div class="search"><input class="input" id="stQ" placeholder="Cerca nominativo o ruolo" value="${attr(S.stQ||'')}">${I.search}</div>`:''}
-    <div class="chips" style="margin-bottom:10px">${chip('tutti','Tutti')}${chip('attesa','Attesi')}${chip('presente','Presenti')}${chip('pausa','In pausa')}${chip('assente','Assenti')}${chip('uscito','Usciti')}</div>
+    <div class="chips" style="margin-bottom:10px">${chip('tutti','Tutti')}${chip('attesa','In attesa')}${chip('presente','Presenti')}${chip('pausa','In pausa')}${chip('assente','Assenti')}${chip('uscito','Usciti')}</div>
     <div class="list">${list.map(({s,x})=>{
       const present=x.st==='presente'||x.st==='pausa';
       const meta=[], endPlan=s.timeEnd||e.timeEnd;
-      if(x.a&&x.a.arrivalAt) meta.push(`<div class="tl in">${I.arrive}<span class="k">Arrivo</span><b>${hm(x.a.arrivalAt)}</b>${x.a.arrivalBy==='staff'?'<small>da app</small>':''}${x.late>10?`<span class="late">+${fMin(x.late)}</span>`:''}</div>`);
+      if(x.a&&x.a.arrivalAt) meta.push(`<div class="tl in">${I.arrive}<span class="k">Arrivo</span><b>${hm(x.a.arrivalAt)}</b>${x.a.arrivalBy==='staff'?'<small>da app</small>':''}${x.late>10?`<span class="late">+${fMin(x.late)}</span>`:''}${geoTag(x.a.lat,x.a.lng,e)}</div>`);
       const closed=x.br.filter(b=>b.endAt);
       if(closed.length>2) meta.push(`<div class="tl br">${I.coffee}<span class="k">Pause</span><b>${closed.length-2} prima</b><small>totale ${fMin(x.brMin)}</small></div>`);
       closed.slice(-2).forEach(b=>meta.push(`<div class="tl br">${I.coffee}<span class="k">Pausa</span><b>${hm(b.startAt)}→${hm(b.endAt)}</b></div>`));
       if(x.open) meta.push(`<div class="tl br">${I.coffee}<span class="k">In pausa</span><b>dalle ${hm(x.open.startAt)}</b><small><span data-since="${x.open.startAt}">${fMin(mins(x.open.startAt))}</span></small></div>`);
-      if(x.a&&x.a.exitAt) meta.push(`<div class="tl out">${I.leave}<span class="k">Fine turno</span><b>${hm(x.a.exitAt)}</b></div>`);
+      if(x.a&&x.a.exitAt) meta.push(`<div class="tl out">${I.leave}<span class="k">Fine turno</span><b>${hm(x.a.exitAt)}</b>${geoTag(x.a.exitLat,x.a.exitLng,e)}</div>`);
       else if(x.a&&x.a.arrivalAt&&endPlan) meta.push(`<div class="tl plan">${I.leave}<span class="k">Fine prevista</span><b>${endPlan}</b></div>`);
       return `<div class="row st-${x.st}">
         <div class="av" style="${present?'background:var(--ok-soft);color:var(--ok)':''}">${initials(s.name)}</div>
@@ -2337,7 +2392,8 @@ function staffSheet(staffId){
         <label class="field f-in" style="margin:0"><span>▸ Arrivo</span><input class="input" type="time" id="arrT" value="${hm(x.a&&x.a.arrivalAt)}"></label>
         <label class="field f-out" style="margin:0"><span>■ Fine turno</span><input class="input" type="time" id="exiT" value="${hm(x.a&&x.a.exitAt)}"></label>
       </div>
-      ${x.a&&x.a.arrivalBy==='staff'?`<p class="hint" style="margin:8px 2px 0">Arrivo segnato dallo staff dall'app${x.a.lat?` · <a href="https://maps.google.com/?q=${x.a.lat},${x.a.lng}" target="_blank" class="link" style="font-size:12.5px">posizione</a>`:''}</p>`:''}
+      ${x.a&&x.a.arrivalBy==='staff'?`<p class="hint" style="margin:8px 2px 0">Arrivo ${hm(x.a.arrivalAt)} segnato dall'app ${geoOk(x.a.lat)?geoTag(x.a.lat,x.a.lng,e,1):'· posizione non disponibile'}</p>`:''}
+      ${x.a&&geoOk(x.a.exitLat)?`<p class="hint" style="margin:6px 2px 0">Fine turno ${hm(x.a.exitAt)} segnata dall'app ${geoTag(x.a.exitLat,x.a.exitLng,e,1)}</p>`:''}
       ${x.late>10?`<p class="hint" style="margin:8px 2px 0;color:var(--warn)">Ritardo di ${fMin(x.late)} rispetto al turno</p>`:''}
     </div>
     <div class="card" style="margin-bottom:12px">
@@ -2542,11 +2598,11 @@ function exportSheet(){
 }
 function buildCsv(days){
   const d=S.ev, e=d.event, q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const out=[['Data','Nome','Ruolo','Telefono','Email','Turno','Stato','Arrivo','Arrivo segnato da','Uscita','Pause (min)','Dettaglio pause','Ore lavorate','Feedback medio'].map(q).join(';')];
+  const out=[['Data','Nome','Ruolo','Telefono','Email','Turno','Stato','Arrivo','Arrivo segnato da','Distanza arrivo (m)','Uscita','Distanza uscita (m)','Pause (min)','Dettaglio pause','Ore lavorate','Feedback medio'].map(q).join(';')];
   days.forEach(day=>d.staff.forEach(s=>{
     const x=stateOf(s,day), fb=d.feedback.filter(f=>f.staffId===s.id&&f.rating), avg=fb.length?(fb.reduce((t,f)=>t+ +f.rating,0)/fb.length).toFixed(1):'';
     let worked=''; if(x.a&&x.a.arrivalAt&&x.a.exitAt){ const m=mins(x.a.arrivalAt,x.a.exitAt)-x.brMin; worked=(m/60).toFixed(2).replace('.',','); }
-    out.push([day,s.name,s.role,s.phone,s.email,shiftOf(s,e),ST_LABEL[x.st],hm(x.a&&x.a.arrivalAt),x.a&&x.a.arrivalAt?(x.a.arrivalBy==='staff'?'Staff (app)':'Agenzia'):'',hm(x.a&&x.a.exitAt),x.brMin||'',x.br.map(b=>hm(b.startAt)+'-'+(b.endAt?hm(b.endAt):'in corso')).join(', '),worked,avg].map(q).join(';'));
+    out.push([day,s.name,s.role,s.phone,s.email,shiftOf(s,e),ST_LABEL[x.st],hm(x.a&&x.a.arrivalAt),x.a&&x.a.arrivalAt?(x.a.arrivalBy==='staff'?'Staff (app)':'Agenzia'):'',(x.a&&distM(x.a.lat,x.a.lng,e))??'',hm(x.a&&x.a.exitAt),(x.a&&distM(x.a.exitLat,x.a.exitLng,e))??'',x.brMin||'',x.br.map(b=>hm(b.startAt)+'-'+(b.endAt?hm(b.endAt):'in corso')).join(', '),worked,avg].map(q).join(';'));
   }));
   return out.join('\r\n');
 }
@@ -2585,7 +2641,7 @@ function renderUsers(){
 
 async function resetCodeSheet(id){
   let r; try{ r=await api('users.resetCode',{id}); }catch(e){ return; }
-  const msg=`Ciao ${r.name.split(' ')[0]}, ecco il codice per reimpostare la password di Staff NOW: *${r.code}*\nApri ${r.appUrl||appLink()} → "Password dimenticata?" e inserisci la tua email (${r.email}), il codice e la nuova password. Il codice vale 24 ore.`;
+  const msg=`Ciao ${r.name.split(' ')[0]}, ecco il codice per reimpostare la password di StaffNOW: *${r.code}*\nApri ${r.appUrl||appLink()} → "Password dimenticata?" e inserisci la tua email (${r.email}), il codice e la nuova password. Il codice vale 24 ore.`;
   const sh=openSheet(`<h3>Codice per ${esc(r.name)}</h3><p class="sub">Valido 24 ore. Mandalo alla persona: lo inserisce in "Password dimenticata?" nella schermata di accesso.</p>
     <div class="card" style="text-align:center;font-size:40px;font-weight:800;letter-spacing:8px;margin-bottom:14px">${r.code}</div>
     <div class="grid">${r.phone?`<a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="${attr(waLink(r.phone,msg))}">${I.wa}Invia su WhatsApp a ${esc(r.phone)}</a>`:'<p class="hint">Nessun telefono registrato per questa persona: copia il messaggio e invialo tu.</p>'}
@@ -2639,8 +2695,8 @@ async function viewLeads(){
       <div class="note-h" style="margin-bottom:6px"><span>${fDay(l.createdAt.slice(0,10))} ${hm(l.createdAt)} · pacchetto ${esc(l.plan||'-')}</span></div>
       ${l.message?`<p style="margin-bottom:10px">${esc(l.message)}</p>`:''}
       <div class="btns">
-        ${l.phone?`<a class="btn sm" style="background:#25d366" target="_blank" rel="noopener" href="${attr(waLink(l.phone,'Ciao '+l.name.split(' ')[0]+', ti scrivo da With You Agency per la tua richiesta su Staff NOW.'))}">${I.wa}WhatsApp</a><a class="btn sm ghost" href="tel:${attr(l.phone)}">${I.phone}${esc(l.phone)}</a>`:''}
-        <a class="btn sm ghost" href="mailto:${attr(l.email)}?subject=${encodeURIComponent('Staff NOW · la tua richiesta')}">${I.mail}${esc(l.email)}</a>
+        ${l.phone?`<a class="btn sm" style="background:#25d366" target="_blank" rel="noopener" href="${attr(waLink(l.phone,'Ciao '+l.name.split(' ')[0]+', ti scrivo da With You Agency per la tua richiesta su StaffNOW.'))}">${I.wa}WhatsApp</a><a class="btn sm ghost" href="tel:${attr(l.phone)}">${I.phone}${esc(l.phone)}</a>`:''}
+        <a class="btn sm ghost" href="mailto:${attr(l.email)}?subject=${encodeURIComponent('StaffNOW · la tua richiesta')}">${I.mail}${esc(l.email)}</a>
         <select class="input" style="width:auto;padding:8px 10px;font-size:13px" data-ls="${l.id}">${Object.keys(L).map(k=>`<option value="${k}" ${l.status===k?'selected':''}>${L[k][0]}</option>`).join('')}</select>
       </div></div>`).join('')}</div>` : `<div class="empty">${I.mail}<b>Nessuna richiesta</b>Le richieste inviate dal modulo contatti del sito compariranno qui.</div>`;
   $$('[data-ls]').forEach(sel=>sel.onchange=async()=>{ try{ await api('leads.save',{id:sel.dataset.ls,status:sel.value}); toast('Stato aggiornato'); viewLeads(); }catch(e){} });
@@ -2782,7 +2838,7 @@ function renderMyEvent(){
     let ck;
     if(offShift('out',s,e)){ ck=await confirmShiftTime('out',s,e); if(!ck) return; }
     else { ck=Date.now(); if(!await confirmSheet('Terminare il turno?','Verrà registrata la fine turno alle '+nowHM()+'. L\'orario non sarà più modificabile dall\'app.','Fine turno',false)) return; }
-    await withBtn(co,async()=>{ try{ await api('my.checkout',{staffId:s.id,clickAt:ck}); toast('Turno concluso, grazie!'); await loadMyEvent(s.id); }catch(e){} }); };
+    await withBtn(co,async()=>{ const pos=await getPos(); try{ await api('my.checkout',Object.assign({staffId:s.id,clickAt:ck},pos||{})); toast('Turno concluso, grazie!'); await loadMyEvent(s.id); }catch(e){} }); };
   $('#myUp').onchange=ev=>uploadFiles(ev.target.files,{eventId:e.id},()=>loadMyEvent(s.id));
   let kind='nota';
   $$('#nk button').forEach(b=>b.onclick=()=>{ kind=b.dataset.k; $$('#nk button').forEach(x=>x.classList.toggle('on',x===b)); });
@@ -2835,7 +2891,7 @@ body:has(.auth) .demo-pill{display:none}
   viewAuth=function(){ baseAuth(); const c=document.querySelector('.auth .card');
     c.insertAdjacentHTML('afterend',`<div class="demo-card"><h4>Demo: entra con un tocco</h4><p>Dati di esempio salvati solo in questo browser. Password per tutti gli account: demo123</p>
       <div class="btns"><button class="btn accent" onclick="demoQuick('agenzia@demo.it')">Agenzia (admin)</button><button class="btn" onclick="demoQuick('sara@demo.it')">Hostess (Sara)</button></div></div>`); };
-  function demoMenu(){ const sh=openSheet(`<h3>Demo Staff NOW</h3><p class="sub">Cambia punto di vista o riparti dai dati iniziali.${S.user?' Ora sei: <b>'+esc(S.user.name)+'</b>':''}</p>
+  function demoMenu(){ const sh=openSheet(`<h3>Demo StaffNOW</h3><p class="sub">Cambia punto di vista o riparti dai dati iniziali.${S.user?' Ora sei: <b>'+esc(S.user.name)+'</b>':''}</p>
     <div class="grid"><button class="btn accent" id="dq1">Entra come Agenzia (admin)</button><button class="btn ghost" id="dq2">Entra come Hostess · Sara Neri</button><button class="btn ghost" id="dq3">Entra come Hostess · Giulia Rossi</button>
     <button class="btn danger" id="dq4">Ripristina i dati demo</button></div>
     <p class="hint" style="margin-top:14px">Nella versione reale i dati sono su Google Sheets, le foto su Drive e le email partono da agenziawithyou@gmail.com. In questa demo è tutto simulato nel browser.</p>`);
@@ -2849,7 +2905,7 @@ body:has(.auth) .demo-pill{display:none}
   document.addEventListener('click',ev=>{ const a=ev.target.closest('a[href^="#/"]'); if(!a) return; ev.preventDefault(); go(a.getAttribute('href').slice(1)); },true);
   // export: i download sono bloccati nell'anteprima
   downloadCsv=function(){ toast('Nella demo il download è bloccato: usa "Copia negli appunti"',1); };
-  getPos=()=>Promise.resolve(null);
+  getPos=()=>Promise.resolve({lat:41.13505+Math.random()*0.0004,lng:16.84365+Math.random()*0.0004}); // demo: posizione simulata vicino alla location
   window.__H='/';
   if(!S.token) route();
 }
