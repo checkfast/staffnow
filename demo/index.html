@@ -185,6 +185,11 @@ textarea.input{min-height:96px;resize:vertical}
 .inv-vars button{padding:6px 10px;border-radius:99px;background:var(--bg);font-size:12.5px;font-weight:700;color:var(--ink2);box-shadow:0 2px 0 #ddd7cc}
 .wa-prev{white-space:pre-wrap;background:#e7fbe0;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 .inv-banner{background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.ag-ban{display:flex;gap:10px;align-items:flex-start;margin:0 16px 12px;padding:12px 14px;border-radius:14px;font-size:14px;font-weight:600;line-height:1.4;max-width:1068px}
+.ag-ban svg{flex:none;margin-top:1px}
+.ag-ban.bad{background:var(--bad-soft);color:var(--bad)}
+.ag-ban.warn{background:var(--warn-soft);color:#8a5600}
+@media (min-width:900px){.ag-ban{margin:0 auto 14px;width:calc(100% - 64px)}}
 .spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;margin:50px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 
@@ -397,9 +402,9 @@ const APP = {
 };
 
 const SCHEMA = {
-  Users:      ['id','email','name','phone','role','provider','passHash','salt','resetCode','resetExp','active','createdAt','lastLogin'],
+  Users:      ['id','email','name','phone','role','provider','passHash','salt','resetCode','resetExp','active','createdAt','lastLogin','agencyId'],
   Sessions:   ['token','userId','createdAt','expiresAt'],
-  Events:     ['id','name','client','location','address','dateStart','dateEnd','timeStart','timeEnd','breaks','staffCount','notes','status','selfCheckin','selfBreaks','folderId','createdBy','createdAt','updatedAt'],
+  Events:     ['id','name','client','location','address','dateStart','dateEnd','timeStart','timeEnd','breaks','staffCount','notes','status','selfCheckin','selfBreaks','folderId','createdBy','createdAt','updatedAt','agencyId'],
   Staff:      ['id','eventId','name','email','phone','role','timeStart','timeEnd','notes','invitedAt','createdAt','userId'],
   Attendance: ['id','staffId','eventId','date','status','arrivalAt','arrivalBy','lat','lng','exitAt','updatedAt','updatedBy'],
   Breaks:     ['id','staffId','eventId','date','startAt','endAt','by'],
@@ -407,19 +412,21 @@ const SCHEMA = {
   Notes:      ['id','eventId','staffId','userId','author','authorRole','kind','text','createdAt'],
   Photos:     ['id','eventId','staffId','userId','author','fileId','caption','createdAt'],
   Leads:      ['id','createdAt','name','company','email','phone','plan','message','source','status'],
-  Config:     ['key','value','descrizione']
+  Config:     ['key','value','descrizione'],
+  // Fogli del titolare (li compili tu a mano)
+  Clienti:    ['id','agenzia','emailAdmin','telefono','pacchetto','inizio','pagatoFino','eventiAcquistati','bloccato','note'],
+  Pagamenti:  ['data','cliente','importo','metodo','dal','al','eventi','note']
 };
+const OWNER_SHEETS = ['Clienti', 'Pagamenti'];
+const PACCHETTI = ['Agenzia mensile', 'Agenzia annuale', 'Evento', 'Prova gratuita', 'Titolare'];
 
 const CONFIG_DEFAULTS = [
-  ['ADMIN_EMAILS', 'agenziawithyou@gmail.com', 'Email con ruolo ADMIN (agenzia), separate da virgola'],
+  ['ADMIN_EMAILS', 'agenziawithyou@gmail.com', 'NON PIÙ USATO: gli admin ora si indicano nel foglio Clienti (colonna emailAdmin)'],
   ['APP_URL', 'https://staffnow.checkfast.it/app/', 'Link dell\'app inserito nei messaggi WhatsApp di invito (https://staffnow.checkfast.it/app/)'],
   ['GOOGLE_CLIENT_ID', '', 'Client ID OAuth per "Accedi con Google" (facoltativo)'],
   ['PHOTO_FOLDER_ID', '', 'Cartella Drive delle foto (creata automaticamente da setup)'],
-  ['NOTIFY_EMAIL', 'staffnow@checkfast.it', 'Avvisi amministrativi: nuove richieste dal sito e segnalazioni urgenti dello staff'],
+  ['NOTIFY_EMAIL', 'staffnow@checkfast.it', 'Email del titolare: nuove richieste dal sito e riepilogo settimanale delle scadenze'],
   ['NOTIFY_FROM', 'staffnow@checkfast.it', 'Mittente degli avvisi: deve essere un indirizzo "Invia messaggi come" del Gmail del progetto'],
-  ['AGENCY_NAME', APP.SENDER_NAME, 'Nome dell\'agenzia: firma dei messaggi WhatsApp di invito (modificabile dall\'app, menu Invito WhatsApp)'],
-  ['INVITE_TEXT', '', 'Testo dell\'invito WhatsApp personale (vuoto = testo predefinito; modificabile dall\'app)'],
-  ['GROUP_TEXT', '', 'Testo del messaggio per i gruppi WhatsApp (vuoto = testo predefinito; modificabile dall\'app)']
 ];
 
 /* Testi predefiniti degli inviti WhatsApp. Variabili tra parentesi graffe. */
@@ -469,10 +476,11 @@ function setup() {
     const headers = lastCol ? sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String).filter(String) : [];
     SCHEMA[name].forEach(function (k) { if (headers.indexOf(k) < 0) headers.push(k); });
     sh.getRange(1, 1, 1, headers.length).setValues([headers])
-      .setFontWeight('bold').setBackground('#14213d').setFontColor('#ffffff');
+      .setFontWeight('bold').setBackground(OWNER_SHEETS.indexOf(name) >= 0 ? '#ff5a36' : '#14213d').setFontColor('#ffffff');
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, sh.getMaxRows(), headers.length).setNumberFormat('@');
+    if (OWNER_SHEETS.indexOf(name) < 0) sh.getRange(1, 1, sh.getMaxRows(), headers.length).setNumberFormat('@');
   });
+  try { ownerSheetsFormat_(ss); } catch (e) { Logger.log('Formattazione fogli titolare: ' + e); }
   ['Sheet1', 'Foglio1', 'Foglio 1'].forEach(function (n) {
     const s = ss.getSheetByName(n);
     if (s && ss.getSheets().length > 1 && s.getLastRow() === 0) ss.deleteSheet(s);
@@ -483,12 +491,26 @@ function setup() {
   CONFIG_DEFAULTS.forEach(function (d) { if (keys.indexOf(d[0]) < 0) cfg.appendRow(d); });
   cfg.setColumnWidth(1, 170); cfg.setColumnWidth(2, 380); cfg.setColumnWidth(3, 480);
 
-  // Proprietario del progetto sempre admin
-  const me = Session.getEffectiveUser().getEmail();
-  if (me) {
-    const admins = String(cfgRaw_(cfg, 'ADMIN_EMAILS') || '');
-    if (admins.toLowerCase().indexOf(me.toLowerCase()) < 0) setCfgRaw_(cfg, 'ADMIN_EMAILS', admins ? admins + ',' + me : me);
+  // Prima agenzia cliente: la tua (With You), con le email admin già usate finora
+  for (const k in _T) delete _T[k];
+  const cli = ss.getSheetByName('Clienti');
+  if (cli.getLastRow() < 2) {
+    const me = Session.getEffectiveUser().getEmail();
+    const old = String(cfgRaw_(cfg, 'ADMIN_EMAILS') || '').split(/[,;\s]+/).filter(Boolean);
+    if (me && old.map(normEmail_).indexOf(normEmail_(me)) < 0) old.unshift(me);
+    cli.getRange(2, 1, 1, 10).setValues([['AG' + uid_(), APP.SENDER_NAME, old.join(', '), '', 'Titolare', new Date(), '', '', 'no', 'Agenzia del titolare: nessuna scadenza']]);
   }
+  // Eventi creati prima della versione multi-agenzia: alla prima agenzia
+  for (const k in _T) delete _T[k];
+  const first = agencies_()[0];
+  if (first) all_('Events').forEach(function (e) { if (!e.agencyId) update_('Events', e, { agencyId: first.id }); });
+  // Password nascoste nel foglio Users
+  try {
+    const us = ss.getSheetByName('Users'), h = us.getRange(1, 1, 1, us.getLastColumn()).getValues()[0];
+    ['passHash', 'salt', 'resetCode', 'resetExp'].forEach(function (k) { const i = h.indexOf(k); if (i >= 0) us.hideColumns(i + 1); });
+  } catch (e) {}
+  try { ownerReport_(); } catch (e) { Logger.log('Riepilogo: ' + e); }
+  try { installTriggers(); } catch (e) { Logger.log('Attivatore giornaliero: ' + e); }
 
   // Cartella foto
   let folderId = cfgRaw_(cfg, 'PHOTO_FOLDER_ID');
@@ -576,7 +598,7 @@ const ROUTES = {
   'auth.login':      { pub: 1, fn: authLogin_ },
   'auth.google':     { pub: 1, fn: authGoogle_ },
   'auth.reset':      { pub: 1, fn: authReset_ },
-  'auth.me':         { read: 1, fn: function (p, u) { return { user: pubUser_(u) }; } },
+  'auth.me':         { fn: function (p, u) { syncRole_(u); return { user: pubUser_(u) }; } },
   'auth.logout':     { fn: authLogout_ },
   'profile.save':    { fn: profileSave_ },
 
@@ -605,8 +627,6 @@ const ROUTES = {
   'users.list':      { admin: 1, read: 1, fn: usersList_ },
   'users.save':      { admin: 1, fn: usersSave_ },
   'users.resetCode': { admin: 1, fn: usersResetCode_ },
-  'leads.list':      { admin: 1, read: 1, fn: leadsList_ },
-  'leads.save':      { admin: 1, fn: leadsSave_ },
 
   'my.events':       { read: 1, fn: myEvents_ },
   'my.event':        { read: 1, fn: myEvent_ },
@@ -625,7 +645,15 @@ function handle_(req) {
     if (!r.pub) {
       user = auth_(req.token);
       if (!user) return { ok: false, code: 'AUTH', error: 'Sessione scaduta: accedi di nuovo' };
-      if (r.admin && user.role !== 'admin') return { ok: false, error: 'Permesso negato' };
+      if (r.admin) {
+        const ag = agencyOf_(user.email);
+        if (!ag) return { ok: false, error: 'Permesso negato' };
+        user.agency = ag;
+        if (!r.read) {
+          const st = agencyState_(ag);
+          if (st.readOnly) return { ok: false, code: 'READONLY', error: st.message };
+        }
+      }
     }
     return { ok: true, data: r.fn(req.p || {}, user, req) };
   } catch (e) {
@@ -749,10 +777,72 @@ function setCfg_(key, val) {
   const r = find_('Config', function (x) { return x.key === key; });
   if (r) update_('Config', r, { value: val }); else insert_('Config', { key: key, value: val, descrizione: '' });
 }
-function adminEmails_() {
-  return cfg_('ADMIN_EMAILS').split(/[,;\s]+/).map(normEmail_).filter(Boolean);
+/* ============================================================
+ *  AGENZIE CLIENTI (foglio Clienti + Pagamenti, compilati dal titolare)
+ * ============================================================ */
+function emailsOf_(v) { return String(v || '').split(/[,;\s]+/).map(normEmail_).filter(Boolean); }
+/** Data dal foglio: accetta 2026-12-31, 31/12/2026, 31-12-2026 */
+function parseD_(v) {
+  v = String(v || '').trim();
+  let m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  m = v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);
+  if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); }
+  return '';
 }
-function isAdminEmail_(e) { return adminEmails_().indexOf(normEmail_(e)) >= 0; }
+function num_(v) { const n = parseFloat(String(v || '').replace(/[^\d,.\-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isNaN(n) ? 0 : n; }
+function yes_(v) { return /^(s[iì]|x|1|true|bloccato)$/i.test(String(v || '').trim()); }
+/** Righe del foglio Clienti; alle righe nuove senza id ne assegna uno (scrive solo quella cella) */
+function agencies_() {
+  const t = table_('Clienti');
+  const col = t.h.indexOf('id') + 1;
+  return t.rows.filter(function (r) { return clean_(r.agenzia) || clean_(r.emailAdmin); }).map(function (r) {
+    if (!r.id && col) { r.id = 'AG' + uid_(); t.sh.getRange(r._r, col).setValue(r.id); }
+    return r;
+  });
+}
+function agencyById_(id) { return agencies_().find(function (a) { return a.id === id; }) || null; }
+function agencyOf_(email) {
+  const e = normEmail_(email);
+  if (!e) return null;
+  return agencies_().find(function (a) { return emailsOf_(a.emailAdmin).indexOf(e) >= 0; }) || null;
+}
+function isAdminEmail_(e) { return !!agencyOf_(e); }
+function agencyName_(ag) { return (ag && (cfg_('AGENCY_NAME@' + ag.id) || clean_(ag.agenzia))) || APP.SENDER_NAME; }
+/** Stato dell'abbonamento: scadenza (la più lontana tra foglio Clienti e Pagamenti), blocco, eventi residui */
+function agencyState_(ag) {
+  const today = today_();
+  const name = clean_(ag.agenzia).toLowerCase();
+  const pays = all_('Pagamenti').filter(function (p) { const c = clean_(p.cliente).toLowerCase(); return c && (c === name || c === String(ag.id).toLowerCase()); });
+  let exp = parseD_(ag.pagatoFino);
+  pays.forEach(function (p) { const a = parseD_(p.al); if (a && (!exp || a > exp)) exp = a; });
+  const isEvento = /evento/i.test(ag.pacchetto || '');
+  const bought = num_(ag.eventiAcquistati) + pays.reduce(function (t, p) { return t + num_(p.eventi); }, 0);
+  const created = Number(cfg_('EVENTS_CREATED@' + ag.id) || 0) || all_('Events').filter(function (e) { return e.agencyId === ag.id; }).length;
+  const blocked = yes_(ag.bloccato);
+  const expired = !!exp && exp < today;
+  const days = exp ? Math.round((new Date(exp + 'T12:00:00Z') - new Date(today + 'T12:00:00Z')) / 864e5) : null;
+  const left = isEvento ? Math.max(0, bought - created) : null;
+  const readOnly = blocked || expired;
+  let message = '';
+  if (blocked) message = 'Account sospeso: l\'app è in sola lettura. Per riattivarlo contatta Staff NOW (staffnow@checkfast.it).';
+  else if (expired) message = 'Abbonamento scaduto il ' + exp.split('-').reverse().join('/') + ': l\'app è in sola lettura. Per rinnovare contatta Staff NOW (staffnow@checkfast.it).';
+  const status = blocked ? 'bloccato' : expired ? 'scaduto' : (days !== null && days <= 30) ? 'in scadenza' : (isEvento && left === 0) ? 'eventi esauriti' : 'attivo';
+  return { readOnly: readOnly, blocked: blocked, expired: expired, expiry: exp, days: days, status: status, message: message,
+    pacchetto: clean_(ag.pacchetto), isEvento: isEvento, bought: bought, created: created, left: left,
+    canCreate: !readOnly && (!isEvento || left > 0), paid: pays.reduce(function (t, p) { return t + num_(p.importo); }, 0), payments: pays.length };
+}
+function agencyPub_(ag) {
+  const st = agencyState_(ag);
+  return { id: ag.id, name: agencyName_(ag), readOnly: st.readOnly, message: st.message, expiry: st.expiry, days: st.days, status: st.status,
+    pacchetto: st.pacchetto, isEvento: st.isEvento, left: st.left, canCreate: st.canCreate };
+}
+/** Evento dell'agenzia dell'admin (altrimenti "non trovato") */
+function evOwned_(eventId, u) {
+  const e = find_('Events', function (x) { return x.id === eventId; });
+  if (!e || !u || !u.agency || e.agencyId !== u.agency.id) throw new Error('Evento non trovato');
+  return e;
+}
+function ownsEvent_(eventId, u) { try { evOwned_(eventId, u); return true; } catch (e) { return false; } }
 
 function daysOf_(e) {
   const out = [];
@@ -779,7 +869,10 @@ function hash_(pw, salt) {
   return h;
 }
 function pubUser_(u) {
-  return { id: u.id, email: u.email, name: u.name, phone: u.phone, role: u.role, provider: u.provider, hasPassword: !!u.passHash };
+  const ag = agencyOf_(u.email);
+  const o = { id: u.id, email: u.email, name: u.name, phone: u.phone, role: ag ? 'admin' : 'hostess', provider: u.provider, hasPassword: !!u.passHash };
+  if (ag) o.agency = agencyPub_(ag);
+  return o;
 }
 function session_(u) {
   const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
@@ -808,8 +901,11 @@ function auth_(token) {
   if (!u || u.active === 'no') return null;
   return u;
 }
+/** Ruolo e agenzia nel foglio Users allineati al foglio Clienti */
 function syncRole_(u) {
-  if (isAdminEmail_(u.email) && u.role !== 'admin') update_('Users', u, { role: 'admin' });
+  const ag = agencyOf_(u.email);
+  const role = ag ? 'admin' : 'hostess', agencyId = ag ? ag.id : '';
+  if (u.role !== role || (u.agencyId || '') !== agencyId) update_('Users', u, { role: role, agencyId: agencyId });
 }
 
 function authRegister_(p) {
@@ -822,7 +918,7 @@ function authRegister_(p) {
   const salt = uid_() + uid_();
   const u = insert_('Users', {
     email: email, name: name, phone: clean_(p.phone, 30),
-    role: isAdminEmail_(email) ? 'admin' : 'hostess', provider: 'password',
+    role: isAdminEmail_(email) ? 'admin' : 'hostess', agencyId: (agencyOf_(email) || {}).id || '', provider: 'password',
     passHash: hash_(String(p.password), salt), salt: salt, resetCode: '', resetExp: '',
     active: 'si', createdAt: now_(), lastLogin: ''
   });
@@ -853,7 +949,7 @@ function authGoogle_(p) {
   if (!u) {
     u = insert_('Users', {
       email: email, name: clean_(t.name || email.split('@')[0], 80), phone: '',
-      role: isAdminEmail_(email) ? 'admin' : 'hostess', provider: 'google',
+      role: isAdminEmail_(email) ? 'admin' : 'hostess', agencyId: (agencyOf_(email) || {}).id || '', provider: 'google',
       passHash: '', salt: '', resetCode: '', resetExp: '', active: 'si', createdAt: now_(), lastLogin: ''
     });
   } else if (u.provider.indexOf('google') < 0) {
@@ -904,11 +1000,11 @@ function profileSave_(p, u) {
 /* ============================================================
  *  EVENTI (admin)
  * ============================================================ */
-function eventsList_(p) {
+function eventsList_(p, u) {
   const today = today_();
   const staff = all_('Staff');
   const att = filter_('Attendance', function (a) { return a.date === today; });
-  const list = all_('Events').map(function (e) {
+  const list = all_('Events').filter(function (e) { return e.agencyId === u.agency.id; }).map(function (e) {
     const st = staff.filter(function (s) { return s.eventId === e.id; });
     const ids = {};
     st.forEach(function (s) { ids[s.id] = 1; });
@@ -934,11 +1030,14 @@ function eventsSave_(p, u) {
   d.staffCount = isNaN(n) || n < 0 ? '' : String(n);
   d.updatedAt = now_();
   if (p.id) {
-    const e = find_('Events', function (x) { return x.id === p.id; });
-    if (!e) throw new Error('Evento non trovato');
+    const e = evOwned_(p.id, u);
     update_('Events', e, d);
     return { event: pick_(e) };
   }
+  const st = agencyState_(u.agency);
+  if (!st.canCreate) throw new Error(st.readOnly ? st.message : 'Hai usato tutti gli eventi del pacchetto acquistato. Per crearne altri contatta Staff NOW (staffnow@checkfast.it).');
+  d.agencyId = u.agency.id;
+  setCfg_('EVENTS_CREATED@' + u.agency.id, String(st.created + 1));
   d.status = d.status || 'attivo';
   if (!d.selfCheckin) d.selfCheckin = 'si';
   if (!d.selfBreaks) d.selfBreaks = 'no';
@@ -949,9 +1048,8 @@ function eventsSave_(p, u) {
 }
 
 /** Permessi dello staff per evento: arrivo/fine turno e pause dall'app */
-function eventsPerms_(p) {
-  const e = find_('Events', function (x) { return x.id === p.id; });
-  if (!e) throw new Error('Evento non trovato');
+function eventsPerms_(p, u) {
+  const e = evOwned_(p.id, u);
   const patch = { updatedAt: now_() };
   if (p.selfCheckin !== undefined) patch.selfCheckin = p.selfCheckin ? 'si' : 'no';
   if (p.selfBreaks !== undefined) patch.selfBreaks = p.selfBreaks ? 'si' : 'no';
@@ -961,9 +1059,8 @@ function eventsPerms_(p) {
 function canSelfCheckin_(e) { return e.selfCheckin !== 'no'; }
 function canSelfBreaks_(e) { return e.selfBreaks === 'si'; }
 
-function eventsDelete_(p) {
-  const e = find_('Events', function (x) { return x.id === p.id; });
-  if (!e) throw new Error('Evento non trovato');
+function eventsDelete_(p, u) {
+  const e = evOwned_(p.id, u);
   if (e.folderId) { try { DriveApp.getFolderById(e.folderId).setTrashed(true); } catch (err) {} }
   const byEv = function (x) { return x.eventId === e.id; };
   ['Attendance', 'Breaks', 'Feedback', 'Notes', 'Photos', 'Staff'].forEach(function (t) { remove_(t, filter_(t, byEv)); });
@@ -980,14 +1077,13 @@ function photoOut_(ph) {
 }
 function desc_(k) { return function (a, b) { return String(b[k]).localeCompare(String(a[k])); }; }
 
-function eventGet_(p) {
-  const e = find_('Events', function (x) { return x.id === p.id; });
-  if (!e) throw new Error('Evento non trovato');
+function eventGet_(p, u) {
+  const e = evOwned_(p.id, u);
   const byEv = function (x) { return x.eventId === e.id; };
   const staff = filter_('Staff', byEv).map(function (x) { const o = pick_(x); o.inviteCode = inviteCode_(x.id); o.linked = !!x.userId; return o; })
     .sort(function (a, b) { return a.name.localeCompare(b.name); });
   return {
-    invite: inviteSettings_(),
+    invite: inviteSettings_(p, u),
     event: pick_(e),
     days: daysOf_(e),
     today: today_(),
@@ -1004,9 +1100,8 @@ function eventGet_(p) {
 /* ============================================================
  *  STAFF (admin)
  * ============================================================ */
-function staffSave_(p) {
-  const e = find_('Events', function (x) { return x.id === p.eventId; });
-  if (!e) throw new Error('Evento non trovato');
+function staffSave_(p, u) {
+  const e = evOwned_(p.eventId, u);
   const list = Array.isArray(p.list) ? p.list : [];
   if (!list.length) throw new Error('Nessun nominativo da salvare');
   const created = [];
@@ -1034,9 +1129,9 @@ function staffSave_(p) {
   return { created: created.length, updated: updated, ids: created.map(function (s) { return s.id; }) };
 }
 
-function staffDelete_(p) {
+function staffDelete_(p, u) {
   const s = find_('Staff', function (x) { return x.id === p.id; });
-  if (!s) throw new Error('Nominativo non trovato');
+  if (!s || !ownsEvent_(s.eventId, u)) throw new Error('Nominativo non trovato');
   const bySt = function (x) { return x.staffId === s.id; };
   ['Attendance', 'Breaks', 'Feedback'].forEach(function (t) { remove_(t, filter_(t, bySt)); });
   remove_('Staff', [find_('Staff', function (x) { return x.id === p.id; })]);
@@ -1044,10 +1139,10 @@ function staffDelete_(p) {
 }
 
 /** Segna come invitati (l'invito parte dal WhatsApp dell'admin, non dal server) */
-function staffInvite_(p) {
+function staffInvite_(p, u) {
   const ids = Array.isArray(p.ids) ? p.ids : [];
   let n = 0;
-  filter_('Staff', function (s) { return ids.indexOf(s.id) >= 0; }).forEach(function (s) { update_('Staff', s, { invitedAt: now_() }); n++; });
+  filter_('Staff', function (s) { return ids.indexOf(s.id) >= 0 && ownsEvent_(s.eventId, u); }).forEach(function (s) { update_('Staff', s, { invitedAt: now_() }); n++; });
   return { invited: n };
 }
 
@@ -1078,7 +1173,7 @@ function inviteInfo_(p) {
   if (!s) throw new Error('Link d\'invito non valido o scaduto: chiedi all\'agenzia un nuovo invito');
   const e = find_('Events', function (x) { return x.id === s.eventId; });
   if (!e) throw new Error('L\'evento di questo invito non esiste più');
-  return { name: s.name, phone: s.phone, email: s.email, event: e.name, dateStart: e.dateStart, dateEnd: e.dateEnd, linked: !!s.userId, agency: cfg_('AGENCY_NAME') || APP.SENDER_NAME };
+  return { name: s.name, phone: s.phone, email: s.email, event: e.name, dateStart: e.dateStart, dateEnd: e.dateEnd, linked: !!s.userId, agency: agencyName_(agencyById_(e.agencyId)) };
 }
 function inviteClaim_(p, u) {
   const s = staffByCode_(p.code);
@@ -1092,34 +1187,35 @@ function inviteClaim_(p, u) {
   return { staffId: s.id, event: e ? e.name : '' };
 }
 
-function inviteSettings_() {
+function inviteSettings_(p, u) {
+  const id = u.agency.id;
   return {
-    agency: cfg_('AGENCY_NAME') || APP.SENDER_NAME,
-    invite: cfg_('INVITE_TEXT') || INVITE_DEFAULT,
-    group: cfg_('GROUP_TEXT') || GROUP_DEFAULT,
+    agency: agencyName_(u.agency),
+    invite: cfg_('INVITE_TEXT@' + id) || INVITE_DEFAULT,
+    group: cfg_('GROUP_TEXT@' + id) || GROUP_DEFAULT,
     defaults: { invite: INVITE_DEFAULT, group: GROUP_DEFAULT },
     appUrl: cfg_('APP_URL')
   };
 }
-function inviteSettingsSave_(p) {
+function inviteSettingsSave_(p, u) {
+  const id = u.agency.id;
   const agency = clean_(p.agency, 80);
   if (!agency) throw new Error('Inserisci il nome dell\'agenzia');
   const inv = cleanML_(p.invite, 2000), grp = cleanML_(p.group, 2000);
   if (inv && inv.indexOf('{link}') < 0) throw new Error('Il messaggio personale deve contenere {link}: è il link che collega l\'invito all\'account della persona');
-  setCfg_('AGENCY_NAME', agency);
-  setCfg_('INVITE_TEXT', inv === INVITE_DEFAULT ? '' : inv);
-  setCfg_('GROUP_TEXT', grp === GROUP_DEFAULT ? '' : grp);
-  return inviteSettings_();
+  setCfg_('AGENCY_NAME@' + id, agency === clean_(u.agency.agenzia) ? '' : agency);
+  setCfg_('INVITE_TEXT@' + id, inv === INVITE_DEFAULT ? '' : inv);
+  setCfg_('GROUP_TEXT@' + id, grp === GROUP_DEFAULT ? '' : grp);
+  return inviteSettings_(p, u);
 }
 
 /* ============================================================
  *  APPELLO / PAUSE / FEEDBACK (admin)
  * ============================================================ */
-function staffCtx_(staffId, date) {
+function staffCtx_(staffId, date, u) {
   const s = find_('Staff', function (x) { return x.id === staffId; });
   if (!s) throw new Error('Nominativo non trovato');
-  const e = find_('Events', function (x) { return x.id === s.eventId; });
-  if (!e) throw new Error('Evento non trovato');
+  const e = evOwned_(s.eventId, u);
   if (date !== undefined && daysOf_(e).indexOf(date) < 0) throw new Error('La data non rientra nell\'evento');
   return { s: s, e: e };
 }
@@ -1146,7 +1242,7 @@ function closeOpenBreak_(s, date) {
 }
 
 function attSet_(p, u) {
-  const c = staffCtx_(p.staffId, p.date);
+  const c = staffCtx_(p.staffId, p.date, u);
   const s = c.s, e = c.e, date = p.date;
   const cur = find_('Attendance', function (x) { return x.staffId === s.id && x.date === date; });
   const patch = {};
@@ -1187,7 +1283,7 @@ function attSet_(p, u) {
 }
 
 function breakToggle_(p, u) {
-  const c = staffCtx_(p.staffId, p.date);
+  const c = staffCtx_(p.staffId, p.date, u);
   const open = find_('Breaks', function (x) { return x.staffId === c.s.id && x.date === p.date && !x.endAt; });
   if (open) { update_('Breaks', open, { endAt: now_() }); return { break: pick_(open), running: false }; }
   const a = find_('Attendance', function (x) { return x.staffId === c.s.id && x.date === p.date; });
@@ -1207,28 +1303,28 @@ function breakSave_(p, u) {
     update_('Breaks', b, { startAt: b.date + ' ' + p.start, endAt: p.end ? b.date + ' ' + p.end : '' });
     return { break: pick_(b) };
   }
-  const c = staffCtx_(p.staffId, p.date);
+  const c = staffCtx_(p.staffId, p.date, u);
   const b = insert_('Breaks', { staffId: c.s.id, eventId: c.s.eventId, date: p.date, startAt: p.date + ' ' + p.start, endAt: p.end ? p.date + ' ' + p.end : '', by: u.name });
   return { break: pick_(b) };
 }
 
-function breakDelete_(p) {
+function breakDelete_(p, u) {
   const b = find_('Breaks', function (x) { return x.id === p.id; });
-  if (!b) throw new Error('Pausa non trovata');
+  if (!b || !ownsEvent_(b.eventId, u)) throw new Error('Pausa non trovata');
   remove_('Breaks', [b]);
   return { deleted: true };
 }
 
 function feedbackAdd_(p, u) {
-  const c = staffCtx_(p.staffId);
+  const c = staffCtx_(p.staffId, undefined, u);
   const r = parseInt(p.rating, 10);
   if (!(r >= 1 && r <= 5) && !clean_(p.text)) throw new Error('Inserisci un voto o un commento');
   const f = insert_('Feedback', { staffId: c.s.id, eventId: c.s.eventId, rating: r >= 1 && r <= 5 ? String(r) : '', text: cleanML_(p.text, 1000), by: u.name, createdAt: now_() });
   return { feedback: pick_(f) };
 }
-function feedbackDelete_(p) {
+function feedbackDelete_(p, u) {
   const f = find_('Feedback', function (x) { return x.id === p.id; });
-  if (!f) throw new Error('Feedback non trovato');
+  if (!f || !ownsEvent_(f.eventId, u)) throw new Error('Feedback non trovato');
   remove_('Feedback', [f]);
   return { deleted: true };
 }
@@ -1246,24 +1342,27 @@ function noteAdd_(p, u) {
   const text = cleanML_(p.text, 2000);
   if (!text) throw new Error('Scrivi il testo della nota');
   let staffId = clean_(p.staffId, 40);
-  if (u.role !== 'admin') {
+  const ag = agencyOf_(u.email), asAdmin = !!ag && e.agencyId === ag.id;
+  if (asAdmin) { if (agencyState_(ag).readOnly) throw new Error(agencyState_(ag).message); }
+  else {
     const s = memberOf_(e.id, u);
     if (!s) throw new Error('Non fai parte dello staff di questo evento');
     staffId = s.id;
   }
   const kind = p.kind === 'segnalazione' ? 'segnalazione' : 'nota';
-  const n = insert_('Notes', { eventId: e.id, staffId: staffId, userId: u.id, author: u.name, authorRole: u.role, kind: kind, text: text, createdAt: now_() });
-  if (u.role !== 'admin' && kind === 'segnalazione') {
+  const n = insert_('Notes', { eventId: e.id, staffId: staffId, userId: u.id, author: u.name, authorRole: asAdmin ? 'admin' : 'hostess', kind: kind, text: text, createdAt: now_() });
+  if (!asAdmin && kind === 'segnalazione') {
+    const evAg = agencyById_(e.agencyId);
     notifyAdmin_('⚠️ Segnalazione urgente · ' + e.name,
       '<p><b>' + esc_(u.name) + '</b> ha inviato una segnalazione urgente per <b>' + esc_(e.name) + '</b>:</p>' +
       '<p style="padding:12px 16px;background:#fff4f1;border-left:4px solid #ff5a36">' + esc_(text).replace(/\n/g, '<br>') + '</p>' +
-      '<p style="color:#6b7280">' + now_() + '</p>');
+      '<p style="color:#6b7280">' + now_() + '</p>', '', evAg ? emailsOf_(evAg.emailAdmin).join(',') : '');
   }
   return { note: pick_(n) };
 }
-function noteDelete_(p) {
+function noteDelete_(p, u) {
   const n = find_('Notes', function (x) { return x.id === p.id; });
-  if (!n) throw new Error('Nota non trovata');
+  if (!n || !ownsEvent_(n.eventId, u)) throw new Error('Nota non trovata');
   remove_('Notes', [n]);
   return { deleted: true };
 }
@@ -1284,7 +1383,9 @@ function photoUpload_(p, u) {
   const e = find_('Events', function (x) { return x.id === p.eventId; });
   if (!e) throw new Error('Evento non trovato');
   let staffId = clean_(p.staffId, 40);
-  if (u.role !== 'admin') {
+  const ag = agencyOf_(u.email);
+  if (ag && e.agencyId === ag.id) { if (agencyState_(ag).readOnly) throw new Error(agencyState_(ag).message); }
+  else {
     const s = memberOf_(e.id, u);
     if (!s) throw new Error('Non fai parte dello staff di questo evento');
     staffId = s.id;
@@ -1307,7 +1408,9 @@ function photoUpload_(p, u) {
 function photoDelete_(p, u) {
   const ph = find_('Photos', function (x) { return x.id === p.id; });
   if (!ph) throw new Error('Foto non trovata');
-  if (u.role !== 'admin' && ph.userId !== u.id) throw new Error('Permesso negato');
+  const ag = agencyOf_(u.email), mineEv = !!ag && !!find_('Events', function (x) { return x.id === ph.eventId && x.agencyId === ag.id; });
+  if (!mineEv && ph.userId !== u.id) throw new Error('Permesso negato');
+  if (mineEv && agencyState_(ag).readOnly) throw new Error(agencyState_(ag).message);
   try { DriveApp.getFileById(ph.fileId).setTrashed(true); } catch (err) {}
   remove_('Photos', [ph]);
   return { deleted: true };
@@ -1316,23 +1419,25 @@ function photoDelete_(p, u) {
 /* ============================================================
  *  UTENTI (admin)
  * ============================================================ */
-function usersList_() {
+/** Utenti visibili all'agenzia: i suoi admin e chi è nello staff dei suoi eventi */
+function agencyUsers_(me) {
+  const ag = me.agency, admins = emailsOf_(ag.emailAdmin);
+  const evIds = {};
+  all_('Events').forEach(function (e) { if (e.agencyId === ag.id) evIds[e.id] = 1; });
+  const staff = all_('Staff').filter(function (s) { return evIds[s.eventId]; });
+  return all_('Users').filter(function (u) { return admins.indexOf(u.email) >= 0 || staff.some(function (s) { return isMine_(s, u); }); });
+}
+function usersList_(p, me) {
   return {
-    users: all_('Users').map(function (u) {
-      return Object.assign(pubUser_(u), { active: u.active !== 'no', createdAt: u.createdAt, lastLogin: u.lastLogin });
+    users: agencyUsers_(me).map(function (u) {
+      return Object.assign(pubUser_(u), { active: u.active !== 'no', createdAt: u.createdAt, lastLogin: u.lastLogin, agency: undefined });
     }).sort(function (a, b) { return a.name.localeCompare(b.name); })
   };
 }
 function usersSave_(p, me) {
-  const u = find_('Users', function (x) { return x.id === p.id; });
+  const u = agencyUsers_(me).find(function (x) { return x.id === p.id; });
   if (!u) throw new Error('Utente non trovato');
   const patch = {};
-  if (p.role !== undefined) {
-    if (['admin', 'hostess'].indexOf(p.role) < 0) throw new Error('Ruolo non valido');
-    if (u.id === me.id && p.role !== 'admin') throw new Error('Non puoi togliere a te stesso il ruolo admin');
-    if (p.role !== 'admin' && isAdminEmail_(u.email)) throw new Error('Questa email è nella lista ADMIN_EMAILS del foglio Config: rimuovila da lì');
-    patch.role = p.role;
-  }
   if (p.active !== undefined) {
     if (u.id === me.id && !p.active) throw new Error('Non puoi disattivare il tuo account');
     patch.active = p.active ? 'si' : 'no';
@@ -1436,7 +1541,7 @@ function leadCreate_(p) {
     '<p><b>' + esc_(name) + '</b>' + (lead.company ? ' · ' + esc_(lead.company) : '') + '</p>' +
     '<p>Email: ' + esc_(email) + '<br>Telefono: ' + esc_(lead.phone || '-') + '<br>Pacchetto: ' + esc_(lead.plan || '-') + '</p>' +
     (lead.message ? '<p style="white-space:pre-wrap;padding:12px;background:#f4f2ee">' + esc_(lead.message) + '</p>' : '') +
-    '<p style="color:#6b7280">Gestisci la richiesta dalla pagina Richieste dell\'app.</p>', email);
+    '<p style="color:#6b7280">La trovi anche nel foglio Leads del database.</p>', email);
   return { ok: true };
 }
 
@@ -1454,8 +1559,8 @@ function leadsSave_(p) {
  *  PASSWORD DIMENTICATA (senza email)
  *  L'admin genera un codice e lo manda alla persona su WhatsApp.
  * ============================================================ */
-function usersResetCode_(p) {
-  const u = find_('Users', function (x) { return x.id === p.id; });
+function usersResetCode_(p, me) {
+  const u = agencyUsers_(me).find(function (x) { return x.id === p.id; });
   if (!u) throw new Error('Utente non trovato');
   const code = String(Math.floor(100000 + Math.random() * 900000));
   update_('Users', u, { resetCode: code, resetExp: String(Date.now() + 24 * 3600 * 1000) });
@@ -1486,8 +1591,8 @@ function myBreak_(p, u) {
  *  Mittente: staffnow@checkfast.it se configurato come "Invia messaggi come"
  *  nel Gmail del progetto; altrimenti l'indirizzo Gmail predefinito.
  * ============================================================ */
-function notifyAdmin_(subject, html, replyTo) {
-  const to = cfg_('NOTIFY_EMAIL') || 'staffnow@checkfast.it';
+function notifyAdmin_(subject, html, replyTo, toOverride) {
+  const to = toOverride || cfg_('NOTIFY_EMAIL') || 'staffnow@checkfast.it';
   const from = cfg_('NOTIFY_FROM') || 'staffnow@checkfast.it';
   try {
     const opts = { htmlBody: '<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#14213d">' + html + '</div>', name: APP.NAME };
@@ -1500,6 +1605,113 @@ function notifyAdmin_(subject, html, replyTo) {
 /** Esegui una volta per verificare gli avvisi (manda un'email di prova) */
 function testAvvisi() {
   notifyAdmin_('Staff NOW · prova avvisi', '<p>Se leggi questa email, gli avvisi amministrativi di Staff NOW funzionano.</p>');
+}
+
+/* ============================================================
+ *  TITOLARE: formattazione fogli, riepilogo, email settimanale
+ * ============================================================ */
+function ownerSheetsFormat_(ss) {
+  const cli = ss.getSheetByName('Clienti'), pay = ss.getSheetByName('Pagamenti');
+  const ch = cli.getRange(1, 1, 1, cli.getLastColumn()).getValues()[0], ph = pay.getRange(1, 1, 1, pay.getLastColumn()).getValues()[0];
+  const col = function (h, k) { return h.indexOf(k) + 1; };
+  const N = 1000;
+  ['inizio', 'pagatoFino'].forEach(function (k) { cli.getRange(2, col(ch, k), N, 1).setNumberFormat('dd/mm/yyyy'); });
+  cli.getRange(2, col(ch, 'eventiAcquistati'), N, 1).setNumberFormat('0');
+  cli.getRange(2, col(ch, 'pacchetto'), N, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(PACCHETTI, true).setAllowInvalid(true).build());
+  cli.getRange(2, col(ch, 'bloccato'), N, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['no', 'si'], true).build());
+  cli.getRange(2, col(ch, 'id'), N, 1).setFontColor('#9aa3b2');
+  [['id', 120], ['agenzia', 200], ['emailAdmin', 260], ['telefono', 130], ['pacchetto', 140], ['inizio', 100], ['pagatoFino', 110], ['eventiAcquistati', 120], ['bloccato', 90], ['note', 320]]
+    .forEach(function (w) { cli.setColumnWidth(col(ch, w[0]), w[1]); });
+  cli.getRange(1, col(ch, 'emailAdmin')).setNote('Email con cui gli admin dell\'agenzia accedono all\'app (anche più di una, separate da virgola)');
+  cli.getRange(1, col(ch, 'pagatoFino')).setNote('Ultimo giorno pagato. Dopo questa data l\'app dell\'agenzia va in sola lettura. Vuoto = nessuna scadenza');
+  cli.getRange(1, col(ch, 'eventiAcquistati')).setNote('Solo per il pacchetto Evento: numero di eventi che l\'agenzia può creare');
+  cli.getRange(1, col(ch, 'bloccato')).setNote('si = account sospeso (sola lettura) anche se non scaduto');
+  ['data', 'dal', 'al'].forEach(function (k) { pay.getRange(2, col(ph, k), N, 1).setNumberFormat('dd/mm/yyyy'); });
+  pay.getRange(2, col(ph, 'importo'), N, 1).setNumberFormat('€ #,##0.00');
+  pay.getRange(2, col(ph, 'cliente'), N, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInRange(cli.getRange('B2:B'), true).setAllowInvalid(true).build());
+  pay.getRange(2, col(ph, 'metodo'), N, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Bonifico', 'Carta', 'PayPal', 'Contanti', 'Altro'], true).setAllowInvalid(true).build());
+  pay.getRange(1, col(ph, 'al')).setNote('Il pagamento copre fino a questa data: la scadenza del cliente si allunga da sola');
+  pay.getRange(1, col(ph, 'eventi')).setNote('Pacchetto Evento: numero di eventi acquistati con questo pagamento');
+  [['data', 100], ['cliente', 200], ['importo', 100], ['metodo', 110], ['dal', 100], ['al', 100], ['eventi', 80], ['note', 320]]
+    .forEach(function (w) { pay.setColumnWidth(col(ph, w[0]), w[1]); });
+  // ordine dei fogli: prima quelli del titolare
+  ['Riepilogo', 'Clienti', 'Pagamenti'].forEach(function (n, i) { const sh = ss.getSheetByName(n); if (sh) { ss.setActiveSheet(sh); ss.moveActiveSheet(i + 1); } });
+}
+
+/** Riscrive il foglio Riepilogo (ogni giorno alle 7 e quando esegui setup) */
+function ownerReport_() {
+  for (const k in _T) delete _T[k];
+  const ss = ss_();
+  let sh = ss.getSheetByName('Riepilogo');
+  if (!sh) { sh = ss.insertSheet('Riepilogo', 0); }
+  const today = today_(), month = today.slice(0, 7), year = today.slice(0, 4);
+  const ags = agencies_(), events = all_('Events'), staff = all_('Staff'), users = all_('Users'), pays = all_('Pagamenti');
+  const rows = ags.map(function (a) {
+    const st = agencyState_(a);
+    const evIds = {}; let active = 0;
+    events.forEach(function (e) { if (e.agencyId === a.id) { evIds[e.id] = 1; if (e.dateEnd >= today) active++; } });
+    const linked = {};
+    staff.forEach(function (s) { if (evIds[s.eventId]) { const u = users.find(function (x) { return isMine_(s, x); }); if (u) linked[u.id] = 1; } });
+    const admins = emailsOf_(a.emailAdmin);
+    const last = users.filter(function (u) { return admins.indexOf(u.email) >= 0; }).map(function (u) { return u.lastLogin || ''; }).sort().pop() || '';
+    return [agencyName_(a), admins.join(', '), st.pacchetto, st.expiry ? st.expiry.split('-').reverse().join('/') : 'nessuna', st.status,
+      st.days === null ? '' : st.days, st.created, st.isEvento ? st.bought : '', st.isEvento ? st.left : '', active, Object.keys(linked).length,
+      last ? last.slice(8, 10) + '/' + last.slice(5, 7) + '/' + last.slice(0, 4) + last.slice(10) : 'mai', st.paid];
+  });
+  const cnt = function (k) { return rows.filter(function (r) { return r[4] === k; }).length; };
+  const sum = function (f) { return pays.filter(function (p) { const d = parseD_(p.data); return d && f(d); }).reduce(function (t, p) { return t + num_(p.importo); }, 0); };
+  const kpi = [
+    ['Aggiornato il', Utilities.formatDate(new Date(), APP.TZ, 'dd/MM/yyyy HH:mm')],
+    ['Clienti attivi', cnt('attivo') + cnt('in scadenza')],
+    ['In scadenza (30 giorni)', cnt('in scadenza')],
+    ['Scaduti (sola lettura)', cnt('scaduto')],
+    ['Bloccati', cnt('bloccato')],
+    ['Incassato questo mese', sum(function (d) { return d.slice(0, 7) === month; })],
+    ['Incassato quest\'anno', sum(function (d) { return d.slice(0, 4) === year; })],
+    ['Eventi totali', events.length],
+    ['Account registrati', users.length]
+  ];
+  sh.clear();
+  sh.getRange(1, 1).setValue('Riepilogo Staff NOW').setFontSize(16).setFontWeight('bold');
+  sh.getRange(2, 1).setValue('Si aggiorna da solo ogni giorno alle 7. Non scrivere qui: i dati si modificano nei fogli Clienti e Pagamenti.').setFontColor('#6b7280');
+  sh.getRange(4, 1, kpi.length, 2).setValues(kpi);
+  sh.getRange(4, 1, kpi.length, 1).setFontWeight('bold');
+  sh.getRange(9, 2, 2, 1).setNumberFormat('€ #,##0.00');
+  const head = ['Agenzia', 'Email admin', 'Pacchetto', 'Scadenza', 'Stato', 'Giorni rimasti', 'Eventi creati', 'Eventi acquistati', 'Eventi residui', 'Eventi attivi/futuri', 'Hostess collegate', 'Ultimo accesso admin', 'Totale pagato'];
+  const r0 = kpi.length + 6;
+  sh.getRange(r0, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#14213d').setFontColor('#ffffff');
+  if (rows.length) {
+    sh.getRange(r0 + 1, 1, rows.length, head.length).setValues(rows);
+    sh.getRange(r0 + 1, 13, rows.length, 1).setNumberFormat('€ #,##0.00');
+    const color = { 'attivo': '#e6f6ec', 'in scadenza': '#fdf3e1', 'scaduto': '#fdecea', 'bloccato': '#fdecea', 'eventi esauriti': '#fdf3e1' };
+    sh.getRange(r0 + 1, 5, rows.length, 1).setBackgrounds(rows.map(function (r) { return [color[r[4]] || '#ffffff']; }));
+  }
+  sh.setColumnWidth(1, 220); sh.setColumnWidth(2, 240);
+  return rows;
+}
+
+/** Ogni giorno: aggiorna il Riepilogo; il lunedì manda al titolare l'email con scadenze e situazione */
+function dailyJob() {
+  const rows = ownerReport_();
+  const dow = Utilities.formatDate(new Date(), APP.TZ, 'u');
+  if (dow !== '1') return;
+  const pick = function (f) { return rows.filter(f); };
+  const li = function (r) { return '<li><b>' + esc_(r[0]) + '</b> · ' + esc_(r[2] || '-') + ' · scadenza ' + esc_(r[3]) + (r[5] !== '' ? ' (' + r[5] + ' gg)' : '') + '</li>'; };
+  const soon = pick(function (r) { return r[4] === 'in scadenza'; }), exp = pick(function (r) { return r[4] === 'scaduto' || r[4] === 'bloccato'; }),
+    out = pick(function (r) { return r[4] === 'eventi esauriti'; });
+  const html = '<h2 style="margin:0 0 6px">Staff NOW · riepilogo settimanale</h2>' +
+    '<p>Clienti attivi: <b>' + pick(function (r) { return r[4] === 'attivo' || r[4] === 'in scadenza'; }).length + '</b> · scaduti o bloccati: <b>' + exp.length + '</b></p>' +
+    (soon.length ? '<h3>In scadenza nei prossimi 30 giorni</h3><ul>' + soon.map(li).join('') + '</ul>' : '<p>Nessun cliente in scadenza nei prossimi 30 giorni.</p>') +
+    (exp.length ? '<h3>Scaduti o bloccati (sola lettura)</h3><ul>' + exp.map(li).join('') + '</ul>' : '') +
+    (out.length ? '<h3>Pacchetto Evento esaurito</h3><ul>' + out.map(li).join('') + '</ul>' : '') +
+    '<p><a href="' + ss_().getUrl() + '">Apri il foglio</a> per registrare pagamenti, rinnovi e blocchi.</p>';
+  notifyAdmin_('Staff NOW · clienti e scadenze della settimana', html);
+}
+
+/** Crea l'attivatore giornaliero (eseguito da setup) */
+function installTriggers() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dailyJob') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('dailyJob').timeBased().everyDays(1).atHour(7).inTimezone(APP.TZ).create();
 }
 
 /* ---------- adattamenti demo ---------- */
@@ -1676,6 +1888,7 @@ async function api(action,p={},opt={}){
     const r = await rawCall({action, token:S.token, p});
     if(!r.ok){
       if(r.code==='AUTH'){ logoutLocal(); toast(r.error,1); throw new Error(r.error); }
+      if(r.code==='READONLY' && S.user && S.user.agency){ S.user.agency.readOnly=true; S.user.agency.message=r.error; S.user.agency.canCreate=false; }
       throw new Error(r.error||'Errore');
     }
     return r.data;
@@ -1712,7 +1925,6 @@ function route(){
     if(a==='new') return viewEventForm();
     if(a==='edit' && b) return viewEventForm(b);
     if(a==='users') return viewUsers();
-    if(a==='leads') return viewLeads();
     if(a==='invite') return viewInviteSettings();
     if(a==='me') return viewProfile();
     if(a==='my' && b) return viewMyEvent(b);
@@ -1726,9 +1938,17 @@ function route(){
 
 function nav(tab){
   const items = isAdmin()
-    ? [['events','#/','Eventi',I.cal],['invite','#/invite','Invito WhatsApp',I.wa],['users','#/users','Utenti',I.users],['leads','#/leads','Richieste',I.mail],['me','#/me','Profilo',I.user]]
+    ? [['events','#/','Eventi',I.cal],['invite','#/invite','Invito WhatsApp',I.wa],['users','#/users','Utenti',I.users],['me','#/me','Profilo',I.user]]
     : [['my','#/my','I miei eventi',I.cal],['me','#/me','Profilo',I.user]];
   return `<nav class="nav"><div class="brand"><div class="logo">${I.logo}</div>${brandName()}</div>${items.map(([k,h,l,i])=>`<a href="${h}" class="${tab===k?'on':''}">${i}<span>${l}</span></a>`).join('')}</nav>`;
+}
+/* stato dell'abbonamento dell'agenzia (sola lettura, scadenza, eventi residui) */
+function agencyBanner(){
+  const a=isAdmin()&&S.user.agency; if(!a) return '';
+  if(a.readOnly) return `<div class="ag-ban bad">${I.alert}<span>${esc(a.message)}</span></div>`;
+  if(a.days!==null && a.days!==undefined && a.days<=14) return `<div class="ag-ban warn">${I.alert}<span>Il tuo abbonamento scade ${a.days<=0?'oggi':'tra '+a.days+(a.days===1?' giorno':' giorni')} (${esc(fDay(a.expiry))}). Per rinnovare contatta Staff NOW: staffnow@checkfast.it</span></div>`;
+  if(a.isEvento && a.left<=1) return `<div class="ag-ban warn">${I.alert}<span>${a.left?'Ti resta 1 evento':'Hai usato tutti gli eventi'} del pacchetto. Per acquistarne altri contatta Staff NOW: staffnow@checkfast.it</span></div>`;
+  return '';
 }
 function shell({title, sub='', back='', right='', body='', tab='', fab=''}){
   $('#app').innerHTML = `
@@ -1737,7 +1957,7 @@ function shell({title, sub='', back='', right='', body='', tab='', fab=''}){
       <div class="top-t"><h1>${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>
       <div class="top-r">${right}</div>
     </header>
-    <main class="main" id="main">${body}</main>
+    ${agencyBanner()}<main class="main" id="main">${body}</main>
     ${fab}${nav(tab)}`;
 }
 const spinner = '<div class="spin"></div>';
@@ -1874,7 +2094,7 @@ function forgotSheet(){
 async function viewEvents(){
   shell({title:'Eventi', sub:'Ciao '+S.user.name.split(' ')[0], tab:'events', body:spinner,
     right:`<button class="icon-btn" onclick="viewEvents()" aria-label="Aggiorna">${I.refresh}</button>`,
-    fab:`<button class="fab" onclick="go('/new')">${I.plus}Nuovo evento</button>`});
+    fab:S.user.agency&&S.user.agency.canCreate===false?'':`<button class="fab" onclick="go('/new')">${I.plus}Nuovo evento</button>`});
   let d; try{ d=await api('events.list'); }catch(e){ $('#main').innerHTML='<div class="empty">Impossibile caricare gli eventi</div>'; return; }
   S.events=d; renderEvents();
 }
@@ -2328,7 +2548,7 @@ function downloadCsv(csv,name){
    ADMIN — UTENTI
    ========================================================= */
 async function viewUsers(){
-  shell({title:'Utenti', sub:'Account registrati all\'app', tab:'users', body:spinner});
+  shell({title:'Utenti', sub:'Admin della tua agenzia e staff dei tuoi eventi', tab:'users', body:spinner});
   let d; try{ d=await api('users.list'); }catch(e){ return; }
   S.users=d.users; renderUsers();
 }
@@ -2340,12 +2560,11 @@ function renderUsers(){
       <div class="av" style="${u.role==='admin'?'background:var(--ink);color:#fff':''}">${initials(u.name)}</div>
       <div class="row-main"><b>${esc(u.name)}</b><span>${esc(u.email)}</span><span class="meta">${u.lastLogin?'Ultimo accesso '+fDay(u.lastLogin.slice(0,10)):'Mai entrato'}${u.provider.includes('google')?' · Google':''}</span></div>
       <div class="row-act" style="flex-direction:column;align-items:flex-end;gap:6px">
-        <select class="input" style="padding:7px 10px;font-size:13px;width:auto" data-role="${u.id}" ${u.id===S.user.id?'disabled':''}><option value="hostess" ${u.role!=='admin'?'selected':''}>Staff</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select>
+        <span class="badge ${u.role==='admin'?'b-ink':'b-wait'}">${u.role==='admin'?'Admin':'Staff'}</span>
         <button class="link" style="font-size:12px" data-rc="${u.id}">Codice password</button>
         ${u.id!==S.user.id?`<button class="link" style="font-size:12px" data-act="${u.id}">${u.active?'Disattiva':'Riattiva'}</button>`:''}
       </div></div>`).join('')||'<div class="empty">Nessun utente</div>'}</div>`;
   const inp=$('#uQ'); inp.oninput=()=>{ S.uQ=inp.value; const p=inp.selectionStart; renderUsers(); const n=$('#uQ'); n.focus(); n.setSelectionRange(p,p); };
-  $$('[data-role]').forEach(s=>s.onchange=async()=>{ try{ await api('users.save',{id:s.dataset.role,role:s.value}); toast('Ruolo aggiornato'); const u=S.users.find(x=>x.id===s.dataset.role); u.role=s.value; renderUsers(); }catch(e){ renderUsers(); } });
   $$('[data-rc]').forEach(b=>b.onclick=()=>resetCodeSheet(b.dataset.rc));
   $$('[data-act]').forEach(b=>b.onclick=async()=>{ const u=S.users.find(x=>x.id===b.dataset.act); try{ await api('users.save',{id:u.id,active:!u.active}); u.active=!u.active; toast(u.active?'Account riattivato':'Account disattivato'); renderUsers(); }catch(e){} });
 }
