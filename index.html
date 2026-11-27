@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Staff NOW · L'app per gestire lo staff degli eventi</title>
-<meta name="description" content="Staff NOW è l'app per agenzie hostess e staff eventi: appello in tempo reale, arrivi, pause e fine turno certificati, foto, segnalazioni ed export presenze. Dallo smartphone, senza installare nulla.">
-<meta property="og:title" content="Staff NOW · Lo staff del tuo evento, sotto controllo">
+<title>StaffNOW · L'app per gestire lo staff degli eventi</title>
+<meta name="description" content="StaffNOW è l'app per agenzie hostess e staff eventi: appello in tempo reale, arrivi, pause e fine turno certificati, foto, segnalazioni ed export presenze. Dallo smartphone, senza installare nulla.">
+<meta property="og:title" content="StaffNOW · Lo staff del tuo evento, sotto controllo">
 <meta property="og:description" content="Appello in tempo reale, pause e orari certi per agenzie hostess. Prova la demo.">
 <meta property="og:image" content="assets/video-poster.jpg">
 <meta name="theme-color" content="#14213d">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ff5a36'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='white' stroke-width='5'/%3E%3Cpath d='M24 32l6 6 11-12' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -32,6 +33,7 @@ p{margin:0}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
 .band{padding:clamp(64px,9vw,120px) 0}
 .now{color:var(--coral)}
+.wm{font-weight:500;letter-spacing:-.02em}.wm b{font-weight:800;color:var(--coral)}
 .kicker{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--coral);margin-bottom:14px}
 .lead{font-size:clamp(17px,1.6vw,19px);color:var(--muted);max-width:60ch}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:16px;font:800 16px/1 inherit;text-decoration:none;border:0;cursor:pointer;transition:transform .15s}
@@ -202,7 +204,7 @@ footer .wrap{display:grid;gap:22px}
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg></span>Staff <span class="now">NOW</span></a>
+    <a class="brand" href="#top"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg></span><span class="wm">Staff<b>NOW</b></span></a>
     <nav class="nav-links" aria-label="Sezioni">
       <a href="#funzioni">Funzioni</a><a href="#video">Video</a><a href="#pacchetti">Pacchetti</a><a href="#faq">FAQ</a><a href="#contatti">Contatti</a>
     </nav>
@@ -215,8 +217,8 @@ footer .wrap{display:grid;gap:22px}
   <div class="wrap">
     <div>
       <div class="kicker" style="color:#ffb39f">Per agenzie hostess e staff eventi</div>
-      <h1>Lo staff del tuo evento, sotto controllo. <span class="now">Adesso.</span></h1>
-      <p class="lead">Staff NOW sostituisce l'appello su carta e le chiamate per sapere chi è arrivato. Vedi in tempo reale arrivi, pause e fine turno di ogni hostess. Gli orari sono certi, e tutto passa da un link sullo smartphone.</p>
+      <h1>Lo staff del tuo evento, sotto controllo.</h1>
+      <p class="lead">StaffNOW sostituisce l'appello su carta e le chiamate per sapere chi è arrivato. Vedi in tempo reale arrivi, pause e fine turno di ogni hostess. Gli orari sono certi, e tutto passa da un link sullo smartphone.</p>
       <div class="hero-cta">
         <a class="btn primary" href="demo/">Prova la demo gratis
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -263,13 +265,13 @@ footer .wrap{display:grid;gap:22px}
     <h2>Pensata per chi gestisce lo staff in location</h2>
 
     <div class="feat">
-      <div class="shotw"><div class="shot"><div class="phone"><img src="assets/a_top.webp" alt="Dashboard dell'evento con presenti, in pausa, attesi e assenti" loading="lazy"></div><div class="phone"><img src="assets/a_appello.webp" alt="Appello con orari di arrivo, pause e fine turno" loading="lazy"></div></div><p class="shot-hint">Scorri per vedere l'altra schermata →</p></div>
+      <div class="shotw"><div class="shot"><div class="phone"><img src="assets/a_top.webp" alt="Dashboard dell'evento con presenti, in pausa, in attesa e assenti" loading="lazy"></div><div class="phone"><img src="assets/a_appello.webp" alt="Appello con orari di arrivo, pause e fine turno" loading="lazy"></div></div><p class="shot-hint">Scorri per vedere l'altra schermata →</p></div>
       <div>
         <span class="role">Lato agenzia</span>
         <h3 style="font-size:clamp(24px,2.6vw,32px)">Appello in tempo reale</h3>
         <p class="lead" style="margin-top:12px">Ogni persona ha la sua riga, con colori diversi per arrivo, pause e fine turno. Ritardi e assenze saltano subito all'occhio.</p>
         <ul>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Contatori di presenti, in pausa, attesi e assenti</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Contatori di presenti, in pausa, in attesa e assenti</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Presenza e pausa con un tocco, anche da parte tua</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Aggiornamento automatico ogni 30 secondi</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Eventi su più giorni, con appello per ogni giornata</li>
@@ -284,6 +286,7 @@ footer .wrap{display:grid;gap:22px}
         <h3 style="font-size:clamp(24px,2.6vw,32px)">Un pulsante, orari certi</h3>
         <p class="lead" style="margin-top:12px">La hostess accede con email o account Google e vede solo i suoi eventi: ruolo, turno, location e briefing.</p>
         <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Distanza dalla location all'arrivo e a fine turno, con colori</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Arrivo e fine turno registrati all'orario reale, con posizione se disponibile</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Pause con inizio e fine, se l'agenzia la autorizza</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Gli orari non sono modificabili dalla hostess</li>
@@ -311,19 +314,19 @@ footer .wrap{display:grid;gap:22px}
       <div>
         <span class="role">Anche da PC</span>
         <h3 style="font-size:clamp(24px,2.6vw,32px)">La stessa app, sullo schermo grande</h3>
-        <p>In ufficio usi Staff NOW dal computer, con utenti, ruoli, note, foto ed export delle presenze in CSV per Excel, con le ore lavorate al netto delle pause.</p>
+        <p>In ufficio usi StaffNOW dal computer, con utenti, ruoli, note, foto ed export delle presenze in CSV per Excel, con le ore lavorate al netto delle pause.</p>
       </div>
-      <img src="assets/desktop.webp" alt="Staff NOW su PC: appello dell'evento" loading="lazy">
+      <img src="assets/desktop.webp" alt="StaffNOW su PC: appello dell'evento" loading="lazy">
     </div>
   </div>
 </section>
 
 <section class="band video" id="video">
   <div class="wrap">
-    <div class="vframe"><video src="assets/staffnow-demo.mp4" poster="assets/video-poster.jpg" controls playsinline preload="none" aria-label="Video dimostrativo di Staff NOW"></video></div>
+    <div class="vframe"><video src="assets/staffnow-demo.mp4" poster="assets/video-poster.jpg" controls playsinline preload="none" aria-label="Video dimostrativo di StaffNOW"></video></div>
     <div>
       <div class="kicker">Video dimostrativo · 4 min</div>
-      <h2>Guarda Staff NOW al lavoro</h2>
+      <h2>Guarda StaffNOW al lavoro</h2>
       <p class="lead" style="margin-top:16px">Il video segue un evento vero dall'inizio alla fine, vissuto sia dall'agenzia sia dalla hostess.</p>
       <ul class="vlist">
         <li><span>1</span>Creazione dell'evento e permessi dello staff</li>
@@ -340,7 +343,7 @@ footer .wrap{display:grid;gap:22px}
   <div class="wrap">
     <div style="text-align:center;max-width:720px;margin:0 auto">
       <div class="kicker">Pacchetti</div>
-      <h2>Scegli come usare Staff NOW</h2>
+      <h2>Scegli come usare StaffNOW</h2>
       <p class="lead" style="margin:14px auto 0">Tutte le funzioni in entrambi i pacchetti: cambia solo come lo paghi.</p>
     </div>
     <div class="plans">
@@ -362,14 +365,14 @@ footer .wrap{display:grid;gap:22px}
         <h3>Agenzia</h3>
         <p class="for">Per le agenzie che gestiscono staff ogni mese.</p>
         <div class="price"><b>39 €</b><span>/ mese</span></div>
-        <div class="price-note">oppure 390 € l'anno: 2 mesi gratis</div>
+        <div class="price-note">oppure 390 € l'anno in un'unica soluzione: 2 mesi gratis</div>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Eventi e staff illimitati</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Più account admin per il tuo team</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Inviti WhatsApp con i dettagli dell'evento</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Attivazione guidata di 30 minuti</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Supporto prioritario via email e WhatsApp</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Disdici quando vuoi</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Disdetta con preavviso di 3 mesi</li>
         </ul>
         <a class="btn primary" href="#contatti" data-plan="Agenzia">Richiedi pacchetto</a>
       </div>
@@ -385,17 +388,15 @@ footer .wrap{display:grid;gap:22px}
       <h2>Tutto quello che ci chiedono</h2>
     </div>
     <div>
-      <details><summary>Bisogna installare un'app dagli store?</summary><p>No. Staff NOW si apre da un link nel browser, su iPhone, Android e PC. Chi vuole può aggiungerlo alla schermata Home come un'app.</p></details>
-      <details><summary>Le hostess devono avere un account Google?</summary><p>No. Si registrano con email e password, con qualsiasi indirizzo. Il link personale ricevuto su WhatsApp collega in automatico il loro account all'evento.</p></details>
+      <details><summary>Bisogna installare un'app dagli store?</summary><p>No. StaffNOW si apre da un link nel browser, su iPhone, Android e PC. Chi vuole può aggiungerlo alla schermata Home come un'app.</p></details>
       <details><summary>Una hostess può modificare i propri orari?</summary><p>No. Arrivo, fine turno e pause vengono registrati all'orario reale in cui preme il pulsante. Solo l'agenzia può correggerli, così gli orari restano certi e non si contestano.</p></details>
       <details><summary>Posso decidere cosa può fare lo staff dall'app?</summary><p>Sì, evento per evento. Puoi permettere o no allo staff di segnare arrivo e fine turno e di gestire le proprie pause. Se disattivi un permesso, quella parte la registri tu dall'appello.</p></details>
       <details><summary>Come carico la lista dello staff?</summary><p>Copi le righe da Excel o Google Sheets e le incolli: nomi, email, telefoni e ruoli vengono riconosciuti in automatico. Puoi anche aggiungere le persone una alla volta.</p></details>
       <details><summary>Come ricevono l'invito le hostess?</summary><p>Su WhatsApp. Dall'elenco dello staff tocchi “Invia” accanto a ogni nome: si apre WhatsApp con un messaggio già pronto, con evento, date, turno, location, ruolo e un link personale che collega la persona al suo account. Basta il numero di telefono e il testo lo personalizzi tu, con la firma della tua agenzia. Puoi anche copiare un messaggio unico da incollare nel gruppo dell'evento.</p></details>
-      <details><summary>Viene registrata la posizione della hostess?</summary><p>Solo nel momento in cui segna l'arrivo, e solo se lei concede l'accesso alla posizione dal telefono. Staff NOW non traccia gli spostamenti durante il turno.</p></details>
-      <details><summary>Posso esportare le presenze per i pagamenti?</summary><p>Sì. Esporti un file CSV per Excel con data, stato, arrivo, fine turno, dettaglio delle pause, ore lavorate al netto delle pause e voto medio, per un singolo giorno o per tutto l'evento.</p></details>
-      <details><summary>Dove sono salvati i dati?</summary><p>Nell'infrastruttura Google (Fogli Google e Google Drive) gestita da With You.</p></details>
-      <details><summary>Ci sono vincoli di durata?</summary><p>No. Il pacchetto Evento si paga una volta per evento. Il pacchetto Agenzia si disdice quando vuoi; con il piano annuale paghi 10 mesi invece di 12.</p></details>
-      <p class="lead faq-more">Non trovi la risposta? Scrivici a <a href="mailto:staffnow@checkfast.it" style="color:var(--coral);font-weight:700">staffnow@checkfast.it</a>.</p>
+      <details><summary>Come faccio a sapere se la hostess è davvero in location?</summary><p>Quando segna l'arrivo e la fine turno dall'app, StaffNOW registra il punto in cui ha premuto il pulsante, se lei concede l'accesso alla posizione. Nell'appello vedi accanto all'orario a che distanza dalla location si trovava: in verde se era sul posto, in arancione se era vicina, in rosso se era lontana. Toccando la distanza apri il punto su Google Maps. Durante il turno non c'è nessun tracciamento.</p></details>
+      <details><summary>Posso esportare un report a fine evento?</summary><p>Sì. A fine evento scarichi un file per Excel con, per ogni persona e ogni giorno: stato, arrivo e fine turno, distanza dalla location, dettaglio delle pause, ore lavorate al netto delle pause e voto medio. È pronto per i pagamenti dello staff e da condividere con il tuo cliente.</p></details>
+      <details><summary>Ci sono vincoli di durata?</summary><p>Il pacchetto Evento si paga una volta per evento, senza vincoli. Il pacchetto Agenzia si rinnova in automatico e si disdice con un preavviso di 3 mesi. Il piano annuale si paga in un'unica soluzione anticipata (10 mesi invece di 12) e non è rimborsabile.</p></details>
+      <p class="lead faq-more">Non trovi la risposta? <a href="#contatti" style="color:var(--coral);font-weight:700">Contattaci.</a></p>
     </div>
   </div>
 </section>
@@ -405,20 +406,20 @@ footer .wrap{display:grid;gap:22px}
     <div>
       <div class="kicker">Contatti</div>
       <h2>Parliamone</h2>
-      <p class="lead" style="margin-top:16px">Raccontaci come lavori: ti rispondiamo entro un giorno lavorativo con una demo dedicata o un preventivo.</p>
+      <p class="lead" style="margin-top:16px">Raccontaci come lavori, ti rispondiamo entro un giorno lavorativo.</p>
     </div>
     <form class="card" id="leadForm" novalidate>
       <div class="grid2">
         <label class="f"><span>Nome e cognome *</span><input class="inp" name="name" required autocomplete="name"></label>
-        <label class="f"><span>Agenzia / azienda</span><input class="inp" name="company" autocomplete="organization"></label>
+        <label class="f"><span>Agenzia / azienda *</span><input class="inp" name="company" required autocomplete="organization"></label>
       </div>
       <div class="grid2">
         <label class="f"><span>Email *</span><input class="inp" type="email" name="email" required autocomplete="email" inputmode="email"></label>
-        <label class="f"><span>Telefono</span><input class="inp" type="tel" name="phone" autocomplete="tel"></label>
+        <label class="f"><span>Telefono *</span><input class="inp" type="tel" name="phone" required autocomplete="tel"></label>
       </div>
-      <label class="f"><span>Pacchetto di interesse</span>
-        <select class="inp" name="plan" id="planSel"><option>Agenzia</option><option>Evento</option><option>Non lo so ancora</option></select></label>
-      <label class="f"><span>Messaggio</span><textarea class="inp" name="message" placeholder="Quanti eventi gestisci al mese, quante persone nello staff, cosa ti serve…"></textarea></label>
+      <label class="f"><span>Pacchetto di interesse *</span>
+        <select class="inp" name="plan" id="planSel" required><option value="">Scegli…</option><option>Agenzia</option><option>Evento</option><option>Non lo so ancora</option></select></label>
+      <label class="f"><span>Messaggio *</span><textarea class="inp" name="message" required placeholder="Quanti eventi gestisci al mese, quante persone nello staff, cosa ti serve…"></textarea></label>
       <div class="hp" aria-hidden="true"><label>Sito web<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <label class="chk"><input type="checkbox" name="privacy" required><span>Ho letto l'<a href="privacy.html" target="_blank" style="color:var(--ink);font-weight:700">informativa privacy</a> e acconsento al trattamento dei dati per ricevere una risposta. *</span></label>
       <button class="btn primary" type="submit" style="width:100%">Invia la richiesta</button>
@@ -431,11 +432,11 @@ footer .wrap{display:grid;gap:22px}
 <footer>
   <div class="wrap">
     <div class="ftop">
-      <a class="brand" href="#top" style="color:#fff"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg></span>Staff <span class="now">NOW</span></a>
+      <a class="brand" href="#top" style="color:#fff"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg></span><span class="wm">Staff<b>NOW</b></span></a>
       <nav aria-label="Link utili"><a href="demo/">Demo</a><a href="app/">Accedi all'app</a><a href="#pacchetti">Pacchetti</a><a href="#faq">FAQ</a><a href="privacy.html">Privacy</a></nav>
     </div>
     <div class="legal">
-      Staff NOW è un servizio di <b style="color:#fff">With You S.r.l.</b> · Via Privata del Gonfalone 3, 20123 Milano<br>
+      StaffNOW è un servizio di <b style="color:#fff">With You S.r.l.</b> · Via Privata del Gonfalone 3, 20123 Milano<br>
       P.IVA e C.F. 10940150963 · REA MI-2568062 · Capitale sociale 10.000 € i.v.<br>
       Tel. 02 5656 8571<br>
       © <span id="yr">2026</span> With You S.r.l. Tutti i diritti riservati.
@@ -462,7 +463,11 @@ footer .wrap{display:grid;gap:22px}
     const d = Object.fromEntries(new FormData(form).entries());
     d.privacy = form.privacy.checked;
     if (!d.name.trim()) return show('Inserisci nome e cognome.');
+    if (!d.company.trim()) return show("Inserisci il nome dell'agenzia o azienda.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.trim())) return show('Inserisci un indirizzo email valido.');
+    if (d.phone.replace(/\D/g, '').length < 6) return show('Inserisci un numero di telefono valido.');
+    if (!d.plan) return show('Scegli il pacchetto di interesse.');
+    if (!d.message.trim()) return show('Scrivi un messaggio.');
     if (!d.privacy) return show("Per inviare la richiesta accetta l'informativa privacy.");
     d.source = location.hostname || 'landing';
     const btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Invio in corso…';
