@@ -218,6 +218,10 @@ input[type=date].input::-webkit-date-and-time-value,input[type=time].input::-web
 .geo.ok{background:var(--ok-soft);color:var(--ok)}.geo.warn{background:var(--warn-soft);color:#b46d00}.geo.bad{background:var(--bad-soft);color:var(--bad)}
 .hint .geo{font-size:12.5px;padding:2px 8px}
 .wm{font-weight:500;letter-spacing:-.02em}.wm b{font-weight:800;color:var(--accent)}
+.geo-card{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--accent-soft);color:var(--ink);font-size:14px;margin-top:12px}
+.geo-card svg{flex:none;color:var(--accent);margin-top:2px}.geo-card b{display:block;margin-bottom:2px}.geo-card span{display:block;line-height:1.4}
+.geo-card.ok{background:var(--ok-soft);color:var(--ok);font-weight:600}.geo-card.ok svg{color:var(--ok)}
+.geo-card.bad{background:var(--bad-soft)}.geo-card.bad svg{color:var(--bad)}
 .spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;margin:50px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 
@@ -422,7 +426,9 @@ function offShift(kind,s,e){
   const t = kind==='in' ? (s.timeStart||e.timeStart) : (s.timeEnd||e.timeEnd);
   if(!t) return null;
   const now=new Date(), sch=new Date(now), [h,m]=t.split(':').map(Number); sch.setHours(h,m,0,0);
-  let diff=Math.round((now-sch)/60000); if(diff>720) diff-=1440; if(diff<-720) diff+=1440;
+  let diff=Math.round((now-sch)/60000);
+  const st=s.timeStart||e.timeStart, en=s.timeEnd||e.timeEnd;
+  if(st&&en&&en<st){ if(diff>720) diff-=1440; if(diff<-720) diff+=1440; } // turno a cavallo della mezzanotte
   return Math.abs(diff)>SHIFT_TOL ? {t,diff} : null;
 }
 async function confirmShiftTime(kind,s,e,who){
@@ -1321,7 +1327,7 @@ function renderMyEvent(){
   } else if(!a || !a.arrivalAt || a.status==='attesa' || a.status==='assente'){
     status= isToday
       ? `<div style="margin-top:14px"><button class="big-btn" id="ciBtn">${I.pin}Segna il mio arrivo<small>Registra l'orario attuale: ${nowHM()} · ${esc(e.location||'in location')}</small></button>
-         <div class="perm-note">${I.alert}<span>Premi solo quando sei in location: l'orario viene registrato in automatico e non è modificabile. Per correzioni contatta l'agenzia.</span></div></div>`
+         <div id="geoCard"></div><div class="perm-note">${I.alert}<span>Premi solo quando sei in location: l'orario viene registrato in automatico e non è modificabile. Per correzioni contatta l'agenzia.</span></div></div>`
       : `<div class="card status-card"><div class="tbox"><div class="trow todo"><div class="ico">${I.arrive}</div><div><span>Arrivo in location</span><b>non registrato</b><small>Per correzioni su ${fDay(date)} contatta l'agenzia</small></div></div></div></div>`;
   } else {
     const done=a.status==='uscito';
@@ -1333,7 +1339,7 @@ function renderMyEvent(){
       </div>
       ${open?`<div class="trow pause" style="margin-top:10px"><div class="ico">${I.coffee}</div><div><span>In pausa</span><b>dalle ${hm(open.startAt)}</b><small style="color:var(--pause)">da <span data-since="${open.startAt}">${fMin(mins(open.startAt))}</span></small></div></div>`:''}
       ${selfBR&&isToday&&!done?`<button class="btn pause-btn ${open?'':'ghost'}" id="brSelf" style="margin-top:14px;padding:16px">${I.coffee}${open?'Termina pausa':'Inizia pausa'}</button>`:''}
-      ${selfCI&&!done&&isToday?`<button class="btn" id="coBtn" style="margin-top:10px;padding:16px">${I.door}Segna fine turno</button>`:''}
+      ${selfCI&&!done&&isToday?`<button class="btn" id="coBtn" style="margin-top:10px;padding:16px">${I.door}Segna fine turno</button><div id="geoCard"></div>`:''}
       <div class="perm-note">${I.alert}<span>${!selfCI&&!selfBR?'Arrivo, fine turno e pause sono registrati dall\'agenzia.':!selfCI?'Arrivo e fine turno sono registrati dall\'agenzia.':!selfBR?'Le pause sono registrate dall\'agenzia.':''} Gli orari non sono modificabili dall'app: per correzioni contatta l'agenzia.</span></div>
       </div>`;
   }
@@ -1369,28 +1375,62 @@ function renderMyEvent(){
     ${d.notes.length?`<div class="section-t"><h2>Note inviate</h2></div><div class="list">${d.notes.map(n=>`<div class="note ${n.kind}"><div class="note-h"><span>${fDay(n.createdAt.slice(0,10))} ${hm(n.createdAt)}</span>${n.kind==='segnalazione'?'<span class="badge b-bad">Urgente</span>':''}</div><p>${esc(n.text)}</p></div>`).join('')}</div>`:''}
     </div></div>`});
 
-  const ci=$('#ciBtn'); if(ci) ci.onclick=async()=>{ const ck=await confirmShiftTime('in',s,e); if(!ck) return; withBtn(ci,async()=>{
-    ci.querySelector('small').textContent='Registrazione in corso…';
-    const pos=await getPos();
+  renderGeoCard();
+  const ci=$('#ciBtn'); if(ci) ci.onclick=async()=>{ const posP=getPos(); const ck=await confirmShiftTime('in',s,e); if(!ck) return; withBtn(ci,async()=>{
+    const sm=ci.querySelector('small'); sm.textContent='Rilevo la posizione…';
+    const pos=await posP;
+    if(!await posOrConfirm(pos,"l'arrivo")){ sm.textContent='Arrivo non registrato: riprova'; renderGeoCard(); return; }
+    sm.textContent='Registrazione in corso…';
     try{ await api('my.checkin',Object.assign({staffId:s.id,clickAt:ck},pos||{})); toast('Arrivo registrato ✓'); if(navigator.vibrate) navigator.vibrate(60); await loadMyEvent(s.id); }catch(e){ ci.querySelector('small').textContent='Riprova'; }
   }); };
   const bs=$('#brSelf'); if(bs) bs.onclick=()=>withBtn(bs,async()=>{ try{ const r=await api('my.break',{staffId:s.id}); toast(r.running?'Pausa iniziata alle '+hm(r.break.startAt):'Pausa '+hm(r.break.startAt)+' → '+hm(r.break.endAt)+' ('+fMin(mins(r.break.startAt,r.break.endAt))+')'); if(navigator.vibrate) navigator.vibrate(40); await loadMyEvent(s.id); }catch(e){} });
   const co=$('#coBtn'); if(co) co.onclick=async()=>{
-    let ck;
+    const posP=getPos(); let ck;
     if(offShift('out',s,e)){ ck=await confirmShiftTime('out',s,e); if(!ck) return; }
     else { ck=Date.now(); if(!await confirmSheet('Terminare il turno?','Verrà registrata la fine turno alle '+nowHM()+'. L\'orario non sarà più modificabile dall\'app.','Fine turno',false)) return; }
-    await withBtn(co,async()=>{ const pos=await getPos(); try{ await api('my.checkout',Object.assign({staffId:s.id,clickAt:ck},pos||{})); toast('Turno concluso, grazie!'); await loadMyEvent(s.id); }catch(e){} }); };
+    await withBtn(co,async()=>{ const pos=await posP; if(!await posOrConfirm(pos,'la fine turno')){ renderGeoCard(); return; } try{ await api('my.checkout',Object.assign({staffId:s.id,clickAt:ck},pos||{})); toast('Turno concluso, grazie!'); await loadMyEvent(s.id); }catch(e){} }); };
   $('#myUp').onchange=ev=>uploadFiles(ev.target.files,{eventId:e.id},()=>loadMyEvent(s.id));
   let kind='nota';
   $$('#nk button').forEach(b=>b.onclick=()=>{ kind=b.dataset.k; $$('#nk button').forEach(x=>x.classList.toggle('on',x===b)); });
   $('#myNS').onclick=ev=>{ const text=$('#myN').value.trim(); if(!text) return toast('Scrivi il testo',1); withBtn(ev.target,async()=>{ try{ await api('note.add',{eventId:e.id,text,kind}); toast(kind==='segnalazione'?'Segnalazione inviata all\'agenzia':'Nota inviata'); await loadMyEvent(s.id); }catch(e){} }); };
 }
-function getPos(){
+/* posizione GPS: la richiesta parte subito al tocco (così il telefono mostra il permesso) e aspetta fino a 25 s */
+function getPos(ms=25000){
   return new Promise(res=>{
-    if(!navigator.geolocation) return res(null);
-    const t=setTimeout(()=>res(null),6000);
-    try{ navigator.geolocation.getCurrentPosition(p=>{ clearTimeout(t); res({lat:p.coords.latitude,lng:p.coords.longitude}); },()=>{ clearTimeout(t); res(null); },{enableHighAccuracy:true,timeout:5500,maximumAge:60000}); }catch(e){ clearTimeout(t); res(null); }
+    if(!navigator.geolocation || window.isSecureContext===false){ S.geoErr='unsupported'; return res(null); }
+    let done=false; const fin=v=>{ if(!done){ done=true; clearTimeout(t); res(v); } };
+    const t=setTimeout(()=>{ S.geoErr='timeout'; fin(null); },ms);
+    try{ navigator.geolocation.getCurrentPosition(
+      p=>{ S.geoErr=''; S.geoOk=true; fin({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||0)}); },
+      err=>{ S.geoErr=err&&err.code===1?'denied':err&&err.code===2?'unavailable':'timeout'; fin(null); },
+      {enableHighAccuracy:true,timeout:ms-1000,maximumAge:30000});
+    }catch(e){ S.geoErr='unsupported'; fin(null); }
   });
+}
+async function geoPerm(){ try{ if(navigator.permissions&&navigator.permissions.query){ return (await navigator.permissions.query({name:'geolocation'})).state; } }catch(e){} return S.geoOk?'granted':'unknown'; }
+const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function geoHelp(){
+  return IS_IOS
+    ? 'Su iPhone: Impostazioni → Privacy e sicurezza → Localizzazione: deve essere attiva, e alla voce <b>Siti web Safari</b> (o Chrome, se usi Chrome) scegli <b>Mentre usi l\'app</b>. Poi torna qui, tocca <b>aA</b> accanto all\'indirizzo → Impostazioni sito web → Posizione → <b>Consenti</b>, e ricarica la pagina.'
+    : 'Tocca il lucchetto accanto all\'indirizzo → Autorizzazioni (o Impostazioni sito) → Posizione → <b>Consenti</b>, controlla che la localizzazione del telefono sia attiva e ricarica la pagina.';
+}
+function geoWhy(){ return S.geoErr==='denied'?'L\'accesso alla posizione è bloccato.':S.geoErr==='unsupported'?'Questo browser non permette di leggere la posizione: apri il link in Safari o Chrome.':'Il GPS non ha risposto in tempo.'; }
+/* chiede conferma se la posizione non è arrivata; true = procedi */
+async function posOrConfirm(pos, what){
+  if(pos) return true;
+  const sh=confirmSheet('Posizione non rilevata', '', 'Registra senza posizione', false);
+  const box=$('#sheet .sub'); if(box) box.innerHTML=`${esc(geoWhy())} Vuoi registrare ${what} senza posizione? L'agenzia vedrà “posizione non disponibile”.<br><br><small>${geoHelp()}</small>`;
+  return await sh;
+}
+/* riquadro stato posizione nella scheda della hostess */
+async function renderGeoCard(){
+  const box=$('#geoCard'); if(!box) return;
+  const st=await geoPerm();
+  const help=`<p class="hint" style="margin:8px 0 0">${geoHelp()}</p>`;
+  if(st==='granted'){ box.innerHTML=`<div class="geo-card ok">${I.pin}<span>Posizione attiva: viene registrata quando segni arrivo e fine turno.</span></div>`; return; }
+  if(st==='denied'){ box.innerHTML=`<div class="geo-card bad">${I.pin}<div><b>Posizione bloccata</b><span>La tua agenzia registra la posizione quando segni arrivo e fine turno. Attivala così:</span>${help}<button class="btn ghost sm" id="geoTry" style="margin-top:10px;width:auto">Ho attivato, riprova</button></div></div>`; }
+  else box.innerHTML=`<div class="geo-card">${I.pin}<div><b>Attiva la posizione</b><span>La tua agenzia registra dove ti trovi quando segni arrivo e fine turno. Tocca il pulsante e consenti l'accesso alla posizione.</span><button class="btn sm" id="geoTry" style="margin-top:10px;width:auto">${I.pin}Attiva posizione</button></div></div>`;
+  const b=$('#geoTry'); if(b) b.onclick=()=>withBtn(b,async()=>{ const p=await getPos(); if(p){ toast('Posizione attiva ✓'); box.innerHTML=`<div class="geo-card ok">${I.pin}<span>Posizione attiva: viene registrata quando segni arrivo e fine turno.</span></div>`; } else { box.innerHTML=`<div class="geo-card bad">${I.pin}<div><b>Posizione non disponibile</b><span>${esc(geoWhy())}</span>${help}<button class="btn ghost sm" id="geoTry2" style="margin-top:10px;width:auto">Riprova</button></div></div>`; const b2=$('#geoTry2'); if(b2) b2.onclick=()=>{ S.geoErr=''; renderGeoCard(); }; } });
 }
 
 /* ---------------- timer pause ---------------- */
