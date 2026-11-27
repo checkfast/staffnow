@@ -89,11 +89,14 @@ p{margin:0}
 .step p{color:var(--muted);margin-top:8px}
 
 /* features */
-.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center;margin-top:clamp(56px,7vw,90px)}
-.feat.rev .shot{order:2}
-.shot{background:linear-gradient(160deg,#fff,#ebe6dd);border-radius:32px;padding:clamp(24px,4vw,48px);display:flex;justify-content:center;gap:16px}
-.shot .phone{position:relative;width:min(260px,46%);inset:auto;transform:none}
+.feat{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center;margin-top:clamp(56px,7vw,90px)}
+.feat.rev .shotw{order:2}
+.feat.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.shot{background:linear-gradient(160deg,#fff,#ebe6dd);border-radius:32px;padding:clamp(20px,2.6vw,36px);display:flex;justify-content:center;gap:14px}
+.shot .phone{position:relative;width:min(290px,49%);inset:auto;transform:none;flex:none}
+.shot .phone img{object-fit:contain;background:#f4f2ee}
 .shot .phone:nth-child(2){margin-top:44px}
+.shot-hint{display:none;text-align:center;font-size:13px;font-weight:700;color:var(--muted);margin-top:10px}
 .feat ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
 .feat li{display:flex;gap:12px;align-items:flex-start}
 .feat li svg{width:22px;height:22px;flex:none;margin-top:2px;color:var(--ok)}
@@ -129,7 +132,6 @@ p{margin:0}
 .plan li{display:flex;gap:10px;align-items:flex-start}
 .plan li svg{width:20px;height:20px;flex:none;color:var(--ok);margin-top:2px}
 .plan .btn{margin-top:auto;width:100%}
-.contact.only-form .cinfo{display:none}
 .vat{text-align:center;color:var(--muted);font-size:14px;margin-top:22px}
 
 /* faq */
@@ -140,6 +142,7 @@ p{margin:0}
 .faq summary::after{content:'+';position:absolute;right:22px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:9px;background:var(--paper);display:grid;place-items:center;font-size:20px;font-weight:600;color:var(--coral)}
 .faq details[open] summary::after{content:'–'}
 .faq details p{padding:0 22px 22px;color:var(--muted)}
+.faq-more{margin-top:22px;font-size:17px}
 
 /* contact */
 .contact .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,6vw,80px);align-items:start}
@@ -170,8 +173,8 @@ footer .wrap{display:grid;gap:22px}
 .legal{border-top:1px solid rgba(255,255,255,.1);padding-top:20px;line-height:1.7}
 
 @media (max-width:860px){
-  .hero .wrap,.feat,.video .wrap,.faq,.contact .wrap,.desk{grid-template-columns:minmax(0,1fr)}
-  .feat.rev .shot{order:0}
+  .hero .wrap,.feat,.feat.rev,.video .wrap,.faq,.contact .wrap,.desk{grid-template-columns:minmax(0,1fr)}
+  .feat.rev .shotw{order:0}
   .phones{height:500px;max-width:420px;width:100%;margin:0 auto}
   .phone.p1{right:auto;left:0;width:56%}.phone.p2{width:56%}
   .tag.t1{left:auto;right:0;top:4%}
@@ -180,10 +183,17 @@ footer .wrap{display:grid;gap:22px}
   .nav-links{display:none}
   .nav .btn{margin-left:auto}
 }
+@media (max-width:640px){
+  /* su telefono le schermate scorrono di lato, ognuna grande quasi quanto lo schermo */
+  .shot{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px 7vw 30px;gap:16px;scrollbar-width:none;margin:0 -4px}
+  .shot::-webkit-scrollbar{display:none}
+  .shot .phone{width:min(78vw,320px);scroll-snap-align:center}
+  .shot .phone:nth-child(2){margin-top:0}
+  .shot-hint{display:block}
+}
 @media (max-width:520px){
   .grid2{grid-template-columns:minmax(0,1fr)}
   .phones{height:430px}
-  .shot{padding:20px 12px}
   .hero-cta .btn{flex:1 1 100%}
 }
 </style>
@@ -253,7 +263,7 @@ footer .wrap{display:grid;gap:22px}
     <h2>Pensata per chi gestisce lo staff in location</h2>
 
     <div class="feat">
-      <div class="shot"><div class="phone"><img src="assets/a_top.webp" alt="Dashboard dell'evento con presenti, in pausa, attesi e assenti" loading="lazy"></div><div class="phone"><img src="assets/a_appello.webp" alt="Appello con orari di arrivo, pause e fine turno" loading="lazy"></div></div>
+      <div class="shotw"><div class="shot"><div class="phone"><img src="assets/a_top.webp" alt="Dashboard dell'evento con presenti, in pausa, attesi e assenti" loading="lazy"></div><div class="phone"><img src="assets/a_appello.webp" alt="Appello con orari di arrivo, pause e fine turno" loading="lazy"></div></div><p class="shot-hint">Scorri per vedere l'altra schermata →</p></div>
       <div>
         <span class="role">Lato agenzia</span>
         <h3 style="font-size:clamp(24px,2.6vw,32px)">Appello in tempo reale</h3>
@@ -268,7 +278,7 @@ footer .wrap{display:grid;gap:22px}
     </div>
 
     <div class="feat rev">
-      <div class="shot"><div class="phone"><img src="assets/h_arrivo.webp" alt="Pulsante Segna il mio arrivo della hostess" loading="lazy"></div><div class="phone"><img src="assets/h_pause.webp" alt="Arrivo, fine turno e pause della hostess" loading="lazy"></div></div>
+      <div class="shotw"><div class="shot"><div class="phone"><img src="assets/h_arrivo.webp" alt="Pulsante Segna il mio arrivo della hostess" loading="lazy"></div><div class="phone"><img src="assets/h_pause.webp" alt="Arrivo, fine turno e pause della hostess" loading="lazy"></div></div><p class="shot-hint">Scorri per vedere l'altra schermata →</p></div>
       <div>
         <span class="role h">Lato hostess</span>
         <h3 style="font-size:clamp(24px,2.6vw,32px)">Un pulsante, orari certi</h3>
@@ -283,7 +293,7 @@ footer .wrap{display:grid;gap:22px}
     </div>
 
     <div class="feat">
-      <div class="shot"><div class="phone"><img src="assets/a_staff.webp" alt="Lista staff con permessi e inviti" loading="lazy"></div><div class="phone"><img src="assets/a_scheda.webp" alt="Scheda della hostess con orari, pause e feedback" loading="lazy"></div></div>
+      <div class="shotw"><div class="shot"><div class="phone"><img src="assets/a_staff.webp" alt="Lista staff con permessi e inviti" loading="lazy"></div><div class="phone"><img src="assets/a_scheda.webp" alt="Scheda della hostess con orari, pause e feedback" loading="lazy"></div></div><p class="shot-hint">Scorri per vedere l'altra schermata →</p></div>
       <div>
         <span class="role">Lato agenzia</span>
         <h3 style="font-size:clamp(24px,2.6vw,32px)">Staff, permessi e feedback</h3>
@@ -373,19 +383,19 @@ footer .wrap{display:grid;gap:22px}
     <div>
       <div class="kicker">Domande frequenti</div>
       <h2>Tutto quello che ci chiedono</h2>
-      <p class="lead" style="margin-top:16px">Non trovi la risposta? Scrivici a <a href="mailto:staffnow@checkfast.it" style="color:var(--coral);font-weight:700">staffnow@checkfast.it</a>.</p>
     </div>
     <div>
       <details><summary>Bisogna installare un'app dagli store?</summary><p>No. Staff NOW si apre da un link nel browser, su iPhone, Android e PC. Chi vuole può aggiungerlo alla schermata Home come un'app.</p></details>
-      <details><summary>Le hostess devono avere un account Google?</summary><p>No. Possono registrarsi con email e password oppure accedere con Google. Basta usare la stessa email che l'agenzia ha inserito nella lista staff per vedere subito i propri eventi.</p></details>
+      <details><summary>Le hostess devono avere un account Google?</summary><p>No. Si registrano con email e password, con qualsiasi indirizzo. Il link personale ricevuto su WhatsApp collega in automatico il loro account all'evento.</p></details>
       <details><summary>Una hostess può modificare i propri orari?</summary><p>No. Arrivo, fine turno e pause vengono registrati all'orario reale in cui preme il pulsante. Solo l'agenzia può correggerli, così gli orari restano certi e non si contestano.</p></details>
       <details><summary>Posso decidere cosa può fare lo staff dall'app?</summary><p>Sì, evento per evento. Puoi permettere o no allo staff di segnare arrivo e fine turno e di gestire le proprie pause. Se disattivi un permesso, quella parte la registri tu dall'appello.</p></details>
       <details><summary>Come carico la lista dello staff?</summary><p>Copi le righe da Excel o Google Sheets e le incolli: nomi, email, telefoni e ruoli vengono riconosciuti in automatico. Puoi anche aggiungere le persone una alla volta.</p></details>
-      <details><summary>Come ricevono l'invito le hostess?</summary><p>Su WhatsApp. Dall'elenco dello staff tocchi “Invia” accanto a ogni nome: si apre WhatsApp con un messaggio già pronto, con evento, date, turno, location, ruolo e link all'app. Puoi anche copiare un messaggio unico da incollare nel gruppo dell'evento.</p></details>
+      <details><summary>Come ricevono l'invito le hostess?</summary><p>Su WhatsApp. Dall'elenco dello staff tocchi “Invia” accanto a ogni nome: si apre WhatsApp con un messaggio già pronto, con evento, date, turno, location, ruolo e un link personale che collega la persona al suo account. Basta il numero di telefono e il testo lo personalizzi tu, con la firma della tua agenzia. Puoi anche copiare un messaggio unico da incollare nel gruppo dell'evento.</p></details>
       <details><summary>Viene registrata la posizione della hostess?</summary><p>Solo nel momento in cui segna l'arrivo, e solo se lei concede l'accesso alla posizione dal telefono. Staff NOW non traccia gli spostamenti durante il turno.</p></details>
       <details><summary>Posso esportare le presenze per i pagamenti?</summary><p>Sì. Esporti un file CSV per Excel con data, stato, arrivo, fine turno, dettaglio delle pause, ore lavorate al netto delle pause e voto medio, per un singolo giorno o per tutto l'evento.</p></details>
       <details><summary>Dove sono salvati i dati?</summary><p>Nell'infrastruttura Google (Fogli Google e Google Drive) gestita da With You.</p></details>
       <details><summary>Ci sono vincoli di durata?</summary><p>No. Il pacchetto Evento si paga una volta per evento. Il pacchetto Agenzia si disdice quando vuoi; con il piano annuale paghi 10 mesi invece di 12.</p></details>
+      <p class="lead faq-more">Non trovi la risposta? Scrivici a <a href="mailto:staffnow@checkfast.it" style="color:var(--coral);font-weight:700">staffnow@checkfast.it</a>.</p>
     </div>
   </div>
 </section>
@@ -396,11 +406,6 @@ footer .wrap{display:grid;gap:22px}
       <div class="kicker">Contatti</div>
       <h2>Parliamone</h2>
       <p class="lead" style="margin-top:16px">Raccontaci come lavori: ti rispondiamo entro un giorno lavorativo con una demo dedicata o un preventivo.</p>
-      <div class="cinfo">
-        <a href="mailto:staffnow@checkfast.it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6 8.5-6"/></svg><span>staffnow@checkfast.it<small>Email</small></span></a>
-        <a href="tel:+390256568571"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3.5l2 5-2.5 1.5a11 11 0 005.5 5.5l1.5-2.5 5 2V18.5A2 2 0 0118 20.5 16 16 0 013.5 6 2 2 0 015 3.5z"/></svg><span>02 5656 8571<small>Telefono</small></span></a>
-        <a href="https://solutions.withyouagency.it" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>solutions.withyouagency.it<small>With You Agency · Soluzioni digitali per eventi</small></span></a>
-      </div>
     </div>
     <form class="card" id="leadForm" novalidate>
       <div class="grid2">
@@ -432,7 +437,7 @@ footer .wrap{display:grid;gap:22px}
     <div class="legal">
       Staff NOW è un servizio di <b style="color:#fff">With You S.r.l.</b> · Via Privata del Gonfalone 3, 20123 Milano<br>
       P.IVA e C.F. 10940150963 · REA MI-2568062 · Capitale sociale 10.000 € i.v.<br>
-      PEC withyousrl@pec.it · Tel. 02 5656 8571 · staffnow@checkfast.it<br>
+      Tel. 02 5656 8571<br>
       © <span id="yr">2026</span> With You S.r.l. Tutti i diritti riservati.
     </div>
   </div>
@@ -446,11 +451,8 @@ footer .wrap{display:grid;gap:22px}
   document.getElementById('yr').textContent = new Date().getFullYear();
 
   // pulsanti dei pacchetti: preselezionano il pacchetto nel modulo
-  // dopo il clic su un pacchetto la sezione contatti mostra solo il modulo (niente email, telefono e sito)
-  const contactSec = document.getElementById('contatti');
   document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click', () => {
     document.getElementById('planSel').value = a.dataset.plan;
-    contactSec.classList.add('only-form');
   }));
 
   const form = document.getElementById('leadForm'), msg = document.getElementById('formMsg');
