@@ -32,7 +32,7 @@ svg{width:20px;height:20px;flex:none}
 .top p{margin:1px 0 0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-t{flex:1;min-width:0}
 .top-r{display:flex;gap:6px}
-.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--card);box-shadow:var(--sh);flex:none}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--card);box-shadow:0 2px 0 #ddd7cc,0 6px 14px rgba(20,33,61,.12);flex:none;position:relative}
 .icon-btn:active{transform:scale(.96)}
 .logo{width:40px;height:40px;border-radius:12px;background:var(--ink);display:grid;place-items:center;color:#fff;flex:none}
 .logo svg{width:22px;height:22px}
@@ -40,8 +40,8 @@ svg{width:20px;height:20px;flex:none}
 /* ---------- layout ---------- */
 .main{padding:4px 16px calc(96px + var(--safe-b));max-width:1100px;margin:0 auto}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:8px 8px calc(8px + var(--safe-b));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
-.nav a{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px;text-decoration:none;color:var(--muted);font-size:11.5px;font-weight:600}
-.nav a.on{color:var(--ink)}
+.nav a{flex:1;max-width:120px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;text-align:center;line-height:1.15}
+.nav a.on{color:var(--ink);background:var(--card);box-shadow:0 2px 0 #ddd7cc,0 4px 12px rgba(20,33,61,.12)}
 .nav a.on svg{color:var(--accent)}
 .nav .brand{display:none}
 .section-t{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
@@ -78,7 +78,7 @@ svg{width:20px;height:20px;flex:none}
 /* ---------- chips / tabs ---------- */
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:8px 14px;border-radius:99px;background:var(--card);box-shadow:var(--sh);font-size:13.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.chip{flex:none;padding:8px 14px;border-radius:99px;background:var(--card);box-shadow:0 2px 0 #ddd7cc,0 5px 12px rgba(20,33,61,.10);font-size:13.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
 .chip.on{background:var(--ink);color:#fff}
 .chip small{opacity:.65;margin-left:4px;font-weight:700}
 .tabs{display:flex;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--sh);margin:14px 0 4px;position:sticky;top:calc(64px + var(--safe-t));z-index:10}
@@ -87,7 +87,7 @@ svg{width:20px;height:20px;flex:none}
 .tabs button i{font-style:normal;font-size:11px;background:var(--accent);color:#fff;border-radius:99px;padding:0 6px;line-height:17px}
 .seg{display:flex;background:var(--bg);border-radius:12px;padding:3px}
 .seg button{flex:1;padding:9px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted)}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 0 #ddd7cc,0 4px 10px rgba(20,33,61,.12)}
 
 /* ---------- stats ---------- */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
@@ -122,13 +122,17 @@ svg{width:20px;height:20px;flex:none}
 .input:focus{border-color:var(--ink)}
 textarea.input{min-height:96px;resize:vertical}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:14px;font-weight:800;font-size:15px;background:var(--ink);color:#fff;width:100%}
-.btn:active{transform:scale(.98)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:14px;font-weight:800;font-size:15px;background:var(--ink);color:#fff;width:100%;position:relative;
+  box-shadow:0 3px 0 rgba(0,0,0,.22),0 8px 18px rgba(20,33,61,.22);transition:transform .12s,box-shadow .12s,filter .12s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22),0 3px 8px rgba(20,33,61,.18)}
 .btn:disabled{opacity:.5}
-.btn.accent{background:var(--accent)}
-.btn.ok{background:var(--ok)}
-.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn.danger{background:var(--bad-soft);color:var(--bad)}
+.btn.accent{background:var(--accent);box-shadow:0 3px 0 #c93e1f,0 8px 20px rgba(255,90,54,.35)}
+.btn.accent:active{box-shadow:0 1px 0 #c93e1f,0 3px 8px rgba(255,90,54,.3)}
+.btn.ok{background:var(--ok);box-shadow:0 3px 0 #0b7a3b,0 8px 18px rgba(18,161,80,.3)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line),0 3px 0 #d9d3c8,0 6px 14px rgba(20,33,61,.10)}
+.btn.ghost:active{box-shadow:inset 0 0 0 1.5px var(--line),0 1px 0 #d9d3c8}
+.btn.danger{background:var(--bad-soft);color:var(--bad);box-shadow:0 3px 0 #f2c4bf,0 6px 14px rgba(217,45,32,.12)}
 .btn.sm{padding:10px 14px;font-size:13.5px;border-radius:12px;width:auto}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btns .btn{flex:1}
@@ -157,6 +161,30 @@ textarea.input{min-height:96px;resize:vertical}
 #toast.err{background:var(--bad)}
 #loader{position:fixed;top:0;left:0;height:3px;background:var(--accent);z-index:95;width:0;opacity:0;transition:width .4s,opacity .3s}
 #loader.on{opacity:1;width:70%}
+/* rotellina dentro i pulsanti durante il caricamento */
+.is-busy{pointer-events:none;color:transparent!important;position:relative}
+.is-busy>*{visibility:hidden}
+.is-busy::after{content:'';position:absolute;inset:0;margin:auto;width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .7s linear infinite;visibility:visible}
+.btn.ghost.is-busy::after,.btn.danger.is-busy::after,.icon-btn.is-busy::after,.act.is-busy::after,.chip.is-busy::after,.seg button.is-busy::after,.link.is-busy::after{border-color:var(--line);border-top-color:var(--accent)}
+.act.is-busy.on::after{border-color:rgba(255,255,255,.4);border-top-color:#fff}
+/* calendario grande (PC) */
+.cal-pop{position:fixed;z-index:120;background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(20,33,61,.28);padding:18px;width:380px;max-width:calc(100vw - 24px)}
+.cal-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.cal-h b{flex:1;text-align:center;font-size:18px;text-transform:capitalize}
+.cal-h button{width:44px;height:44px;border-radius:12px;background:var(--bg);font-size:20px;font-weight:800;box-shadow:0 2px 0 #ddd7cc}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-g span{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);padding:4px 0}
+.cal-g button{height:46px;border-radius:12px;font-size:16px;font-weight:600}
+.cal-g button:hover{background:var(--bg)}
+.cal-g button.t{box-shadow:inset 0 0 0 2px var(--accent)}
+.cal-g button.sel{background:var(--accent);color:#fff}
+.cal-g button:disabled{opacity:.25;pointer-events:none}
+.cal-f{display:flex;gap:8px;margin-top:12px}.cal-f .btn{padding:11px}
+@media(pointer:fine){input[type=date].input{cursor:pointer}input[type=date].input::-webkit-calendar-picker-indicator{width:22px;height:22px;cursor:pointer}}
+.inv-vars{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.inv-vars button{padding:6px 10px;border-radius:99px;background:var(--bg);font-size:12.5px;font-weight:700;color:var(--ink2);box-shadow:0 2px 0 #ddd7cc}
+.wa-prev{white-space:pre-wrap;background:#e7fbe0;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.inv-banner{background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
 .spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;margin:50px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 
@@ -280,6 +308,9 @@ textarea.input{min-height:96px;resize:vertical}
   .top h1{font-size:26px}
   .main{padding:4px 32px 60px}
   .grid.ev{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .grid.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .nav a{text-align:left}
+  .nav a.on{box-shadow:0 2px 0 #ddd7cc,0 4px 12px rgba(20,33,61,.10)}
   .fab{bottom:28px;right:32px}
   .photos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   .sheet{left:50%;right:auto;bottom:auto;top:50%;width:560px;border-radius:24px;transform:translate(-50%,-46%) scale(.98);opacity:0;transition:transform .2s,opacity .2s;max-height:88vh}
@@ -319,6 +350,8 @@ const S = {
   user: (()=>{ try{ return JSON.parse(store.get('sc_user')||'null'); }catch(e){ return null; } })(),
   cfg: {}, ev: null, my: null, poll: null, evFilter: 'attivi', authTab: 'login'
 };
+/* link personale d'invito (?inv=…): lo teniamo finché la persona non accede */
+(function(){ try{ const q=new URLSearchParams(location.search), c=q.get('inv'); if(c){ store.set('sc_inv',c); q.delete('inv'); const rest=q.toString(); history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash); if(!S.token) S.authTab='reg'; } }catch(e){} })();
 const $ = (q,r=document)=>r.querySelector(q);
 const $$ = (q,r=document)=>Array.from(r.querySelectorAll(q));
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -336,12 +369,36 @@ function fMin(m){ if(m<60) return m+' min'; return Math.floor(m/60)+'h'+(m%60?' 
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function nowHM(){ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function shiftOf(s,e){ const a=s.timeStart||e.timeStart, b=s.timeEnd||e.timeEnd; return a ? a+(b?'–'+b:'') : ''; }
+/* arrivo / fine turno fuori dall'orario concordato: chiede conferma e registra l'orario reale del clic */
+const SHIFT_TOL=10; // minuti di tolleranza
+function offShift(kind,s,e){
+  const t = kind==='in' ? (s.timeStart||e.timeStart) : (s.timeEnd||e.timeEnd);
+  if(!t) return null;
+  const now=new Date(), sch=new Date(now), [h,m]=t.split(':').map(Number); sch.setHours(h,m,0,0);
+  let diff=Math.round((now-sch)/60000); if(diff>720) diff-=1440; if(diff<-720) diff+=1440;
+  return Math.abs(diff)>SHIFT_TOL ? {t,diff} : null;
+}
+async function confirmShiftTime(kind,s,e,who){
+  const clickAt=Date.now(), at=nowHM(), o=offShift(kind,s,e);
+  if(!o) return clickAt;
+  const early=o.diff<0, what=kind==='in'?"l'arrivo":'la fine turno';
+  const ok=await confirmSheet((kind==='in'?'Arrivo ':'Fine turno ')+(early?'in anticipo':'in ritardo'),
+    `${who?who+' · ':''}Orario concordato: ${o.t}. Adesso sono le ${at}, cioè ${fMin(Math.abs(o.diff))} ${early?'in anticipo':'in ritardo'}. Vuoi registrare ${what} alle ${at}?`,
+    'Sì, registra alle '+at, false);
+  return ok ? clickAt : null;
+}
 function mapsUrl(e){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([e.location,e.address].filter(Boolean).join(', ')); }
-function waUrl(p){ let n=String(p||'').replace(/[^\d+]/g,''); if(n.startsWith('+')) n=n.slice(1); else if(n.startsWith('00')) n=n.slice(2); else if(n.length<=10) n='39'+n; return 'https://wa.me/'+n; }
+function waNum(p){ let n=String(p||'').replace(/[^\d+]/g,''); if(n.startsWith('+')) n=n.slice(1); else if(n.startsWith('00')) n=n.slice(2); else if(n.length<=10) n='39'+n; return n; }
+function waUrl(p){ return 'https://wa.me/'+waNum(p); }
 
 let toastT;
 function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='show'+(err?' err':''); clearTimeout(toastT); toastT=setTimeout(()=>t.className=err?'err':'',err?4200:2400); }
 let loadN=0;
+/* pulsante premuto per ultimo: mostra la rotellina finché la richiesta non finisce */
+let lastBtn=null, lastBtnT=0;
+document.addEventListener('click',ev=>{ const b=ev.target.closest && ev.target.closest('button,.btn,.act,.icon-btn,.chip,a.link'); if(b){ lastBtn=b; lastBtnT=Date.now(); } },true);
+function busyOn(b){ if(!b) return; b.dataset.busy=(+b.dataset.busy||0)+1; b.classList.add('is-busy'); }
+function busyOff(b){ if(!b) return; const n=(+b.dataset.busy||1)-1; b.dataset.busy=n; if(n<=0){ b.classList.remove('is-busy'); delete b.dataset.busy; } }
 function loading(on){ loadN+=on?1:-1; $('#loader').className=loadN>0?'on':''; }
 
 function brandName(){ const n=esc(CONFIG.APP_NAME); return n.replace(/NOW$/,'<span style="color:var(--accent)">NOW</span>'); }
@@ -388,6 +445,8 @@ function rawCall(body){
 }
 async function api(action,p={},opt={}){
   if(!opt.silent) loading(true);
+  const bb = opt.btn || !opt.silent && !opt.nobtn && lastBtn && Date.now()-lastBtnT<1500 && lastBtn.isConnected ? lastBtn : null;
+  busyOn(bb);
   try{
     const r = await rawCall({action, token:S.token, p});
     if(!r.ok){
@@ -399,9 +458,17 @@ async function api(action,p={},opt={}){
     const m = e && e.message ? e.message : String(e);
     if(!opt.quiet) toast(/Failed to fetch|NetworkError|Load failed/i.test(m)?'Connessione assente, riprova':m,1);
     throw e;
-  }finally{ if(!opt.silent) loading(false); }
+  }finally{ if(!opt.silent) loading(false); busyOff(bb); }
 }
 function setSession(d){ S.token=d.token; S.user=d.user; store.set('sc_token',d.token); store.set('sc_user',JSON.stringify(d.user)); }
+/* collega l'invito in sospeso all'account appena entrato */
+async function claimInvite(){
+  const code=store.get('sc_inv'); if(!code || !S.token) return null;
+  if(isAdmin()){ store.set('sc_inv',null); return null; }
+  try{ const r=await api('invite.claim',{code},{silent:1,quiet:1}); store.set('sc_inv',null); S.invInfo=null; toast('Invito collegato: '+r.event); return r; }
+  catch(e){ const m=e&&e.message||''; if(!/fetch|Network|Load failed/i.test(m)){ store.set('sc_inv',null); toast(m,1); } return null; }
+}
+async function afterLogin(r){ setSession(r); toast('Benvenuto/a '+r.user.name.split(' ')[0]); await claimInvite(); go('/'); }
 function logoutLocal(){ S.token=null; S.user=null; S.authTab='login'; store.set('sc_token',null); store.set('sc_user',null); location.hash='#/'; route(); }
 async function logout(){ try{ await api('auth.logout',{},{quiet:1}); }catch(e){} logoutLocal(); }
 
@@ -410,7 +477,7 @@ const isAdmin = ()=>S.user && S.user.role==='admin';
 function go(h){ if(location.hash==='#'+h) route(); else location.hash='#'+h; }
 window.addEventListener('hashchange', route);
 function route(){
-  clearInterval(S.poll); S.poll=null; closeSheet(true);
+  clearInterval(S.poll); S.poll=null; closeSheet(true); closeCal();
   const parts = location.hash.replace(/^#\/?/,'').split('/');
   if(!S.token || !S.user) return viewAuth();
   window.scrollTo(0,0);
@@ -421,6 +488,7 @@ function route(){
     if(a==='edit' && b) return viewEventForm(b);
     if(a==='users') return viewUsers();
     if(a==='leads') return viewLeads();
+    if(a==='invite') return viewInviteSettings();
     if(a==='me') return viewProfile();
     if(a==='my' && b) return viewMyEvent(b);
     if(a==='my') return viewMyEvents();
@@ -433,7 +501,7 @@ function route(){
 
 function nav(tab){
   const items = isAdmin()
-    ? [['events','#/','Eventi',I.cal],['users','#/users','Utenti',I.users],['leads','#/leads','Richieste',I.mail],['me','#/me','Profilo',I.user]]
+    ? [['events','#/','Eventi',I.cal],['invite','#/invite','Invito WhatsApp',I.wa],['users','#/users','Utenti',I.users],['leads','#/leads','Richieste',I.mail],['me','#/me','Profilo',I.user]]
     : [['my','#/my','I miei eventi',I.cal],['me','#/me','Profilo',I.user]];
   return `<nav class="nav"><div class="brand"><div class="logo">${I.logo}</div>${brandName()}</div>${items.map(([k,h,l,i])=>`<a href="${h}" class="${tab===k?'on':''}">${i}<span>${l}</span></a>`).join('')}</nav>`;
 }
@@ -448,6 +516,49 @@ function shell({title, sub='', back='', right='', body='', tab='', fab=''}){
     ${fab}${nav(tab)}`;
 }
 const spinner = '<div class="spin"></div>';
+
+/* ---------------- calendario grande per PC (sostituisce il selettore di sistema, troppo piccolo) ---------------- */
+const FINE_POINTER = window.matchMedia && matchMedia('(pointer:fine)').matches;
+let calEl=null;
+function closeCal(){ if(calEl){ calEl.remove(); calEl=null; } }
+function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+let calQuiet=0;
+function openCal(inp){
+  closeCal();
+  const r0=inp.getBoundingClientRect();
+  if(r0.bottom+500>innerHeight && r0.top<500){ calQuiet=Date.now()+400; window.scrollBy(0,r0.top-90); }
+  const sel=inp.value||'', today=iso(new Date()), min=inp.min||'', max=inp.max||'';
+  let cur=pd(sel||min||today); cur.setDate(1);
+  calEl=document.createElement('div'); calEl.className='cal-pop'; document.body.appendChild(calEl);
+  const draw=()=>{
+    const y=cur.getFullYear(), m=cur.getMonth(), first=(new Date(y,m,1).getDay()+6)%7, days=new Date(y,m+1,0).getDate();
+    const title=cur.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+    let cells=''; for(let i=0;i<first;i++) cells+='<i></i>';
+    for(let d=1;d<=days;d++){ const v=iso(new Date(y,m,d)); cells+=`<button type="button" data-d="${v}" class="${v===sel?'sel':''} ${v===today?'t':''}" ${(min&&v<min)||(max&&v>max)?'disabled':''}>${d}</button>`; }
+    calEl.innerHTML=`<div class="cal-h"><button type="button" data-n="-1" aria-label="Mese precedente">‹</button><b>${title}</b><button type="button" data-n="1" aria-label="Mese successivo">›</button></div>
+      <div class="cal-g">${['Lu','Ma','Me','Gi','Ve','Sa','Do'].map(x=>`<span>${x}</span>`).join('')}${cells}</div>
+      <div class="cal-f"><button type="button" class="btn ghost sm" data-today>Oggi</button>${sel&&!inp.required?'<button type="button" class="btn ghost sm" data-clear>Svuota</button>':''}<button type="button" class="btn sm" data-close style="margin-left:auto">Chiudi</button></div>`;
+    const r=inp.getBoundingClientRect(), W=calEl.offsetWidth, H=calEl.offsetHeight;
+    let top=r.bottom+8; if(top+H>innerHeight-8) top=Math.max(8,r.top-H-8);
+    calEl.style.top=top+'px'; calEl.style.left=Math.max(8,Math.min(r.left,innerWidth-W-8))+'px';
+  };
+  const set=v=>{ inp.value=v; inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true})); closeCal(); };
+  calEl.addEventListener('mousedown',ev=>ev.preventDefault());
+  calEl.addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(!b) return;
+    if(b.dataset.n){ cur.setMonth(cur.getMonth()+Number(b.dataset.n)); draw(); }
+    else if(b.dataset.d) set(b.dataset.d);
+    else if('today' in b.dataset){ if((!min||today>=min)&&(!max||today<=max)) set(today); else { cur=pd(today); cur.setDate(1); draw(); } }
+    else if('clear' in b.dataset) set('');
+    else if('close' in b.dataset) closeCal(); });
+  draw();
+}
+if(FINE_POINTER){
+  const isDate=ev=>{ const i=ev.target&&ev.target.closest&&ev.target.closest('input[type=date]'); return i&&!i.disabled&&!i.readOnly?i:null; };
+  document.addEventListener('mousedown',ev=>{ const i=isDate(ev); if(i){ ev.preventDefault(); i.focus({preventScroll:true}); openCal(i); } else if(calEl && !calEl.contains(ev.target)) closeCal(); },true);
+  document.addEventListener('click',ev=>{ if(isDate(ev)) ev.preventDefault(); },true);
+  document.addEventListener('keydown',ev=>{ if(ev.key==='Escape') closeCal(); });
+  window.addEventListener('resize',closeCal); document.addEventListener('scroll',ev=>{ if(calEl&&!calEl.contains(ev.target)&&Date.now()>calQuiet) closeCal(); },true);
+}
 
 /* ---------------- bottom sheet ---------------- */
 function openSheet(html){
@@ -472,7 +583,7 @@ function confirmSheet(title, msg, okLabel='Conferma', danger=true){
   });
 }
 function formData(form){ const o={}; new FormData(form).forEach((v,k)=>o[k]=typeof v==='string'?v.trim():v); return o; }
-async function withBtn(btn, fn){ if(btn){ btn.disabled=true; } try{ return await fn(); } finally{ if(btn) btn.disabled=false; } }
+async function withBtn(btn, fn){ if(btn && btn.closest) btn=btn.closest('button,.btn')||btn; if(btn){ btn.disabled=true; busyOn(btn); } try{ return await fn(); } finally{ if(btn){ btn.disabled=false; busyOff(btn); } } }
 
 /* =========================================================
    LOGIN / REGISTRAZIONE
@@ -480,18 +591,20 @@ async function withBtn(btn, fn){ if(btn){ btn.disabled=true; } try{ return await
 async function loadCfg(){ if(S.cfg.loaded) return; try{ const c=await api('app.config',{}, {silent:1,quiet:1}); S.cfg=Object.assign(c,{loaded:1}); }catch(e){} }
 
 function viewAuth(){
-  const t=S.authTab;
+  const t=S.authTab, inv=store.get('sc_inv'), ii=S.invInfo;
+  if(inv && !ii && !S.invLoading){ S.invLoading=1; api('invite.info',{code:inv},{silent:1,quiet:1}).then(r=>{ S.invInfo=r; S.invLoading=0; if(!S.token) viewAuth(); }).catch(e=>{ S.invLoading=0; store.set('sc_inv',null); toast(e.message,1); }); }
   $('#app').innerHTML = `
   <div class="auth">
     <div class="auth-head"><div class="logo">${I.logo}</div><h1>${brandName()}</h1><p>Gestione staff per eventi</p></div>
     <div class="card">
+      ${ii?`<div class="inv-banner">👋 Ciao <b>${esc(ii.name.split(' ')[0])}</b>, ${esc(ii.agency)} ti ha invitato a <b>${esc(ii.event)}</b> (${esc(fRange(ii.dateStart,ii.dateEnd))}).<br>${t==='reg'?'Crea il tuo account con qualsiasi email: l\'evento comparirà subito.':'Se hai già un account accedi: l\'evento verrà aggiunto ai tuoi.'}</div>`:''}
       <div class="seg" style="margin-bottom:16px"><button class="${t==='login'?'on':''}" onclick="S.authTab='login';viewAuth()">Accedi</button><button class="${t==='reg'?'on':''}" onclick="S.authTab='reg';viewAuth()">Registrati</button></div>
       <form id="authF" autocomplete="on">
-        ${t==='reg'?`<label class="field"><span>Nome e cognome</span><input class="input" name="name" required autocomplete="name"></label>
-        <label class="field"><span>Telefono</span><input class="input" name="phone" type="tel" autocomplete="tel" placeholder="Facoltativo"></label>`:''}
+        ${t==='reg'?`<label class="field"><span>Nome e cognome</span><input class="input" name="name" required autocomplete="name" value="${attr(ii?ii.name:'')}"></label>
+        <label class="field"><span>Telefono</span><input class="input" name="phone" type="tel" autocomplete="tel" placeholder="Facoltativo" value="${attr(ii?ii.phone:'')}"></label>`:''}
         <label class="field"><span>Email</span><input class="input" name="email" type="email" required autocomplete="email" inputmode="email"></label>
         <label class="field"><span>Password</span><input class="input" name="password" type="password" required minlength="6" autocomplete="${t==='reg'?'new-password':'current-password'}"></label>
-        ${t==='reg'?`<p class="hint">Usa la stessa email che hai comunicato all'agenzia: così vedrai subito i tuoi eventi.</p>`:''}
+        ${t==='reg'&&!ii?`<p class="hint">Se sei stato invitato su WhatsApp, apri il link personale del messaggio: così i tuoi eventi compaiono subito.</p>`:''}
         <button class="btn accent" type="submit">${t==='reg'?'Crea account':'Accedi'}</button>
       </form>
       <div id="gwrap" class="hide"><div class="or">oppure</div><div id="gbtn"></div></div>
@@ -501,7 +614,7 @@ function viewAuth(){
   $('#authF').onsubmit = async ev=>{
     ev.preventDefault(); const d=formData(ev.target); const btn=ev.target.querySelector('button[type=submit]');
     await withBtn(btn, async()=>{
-      try{ const r=await api(t==='reg'?'auth.register':'auth.login', d); setSession(r); toast('Benvenuto/a '+r.user.name.split(' ')[0]); go('/'); }catch(e){}
+      try{ const r=await api(t==='reg'?'auth.register':'auth.login', d); await afterLogin(r); }catch(e){}
     });
   };
   loadCfg().then(initGoogle);
@@ -513,7 +626,7 @@ function initGoogle(){
     if(window.google && google.accounts && google.accounts.id){
       try{
         google.accounts.id.initialize({client_id:cid, callback:async resp=>{
-          try{ const r=await api('auth.google',{credential:resp.credential}); setSession(r); toast('Benvenuto/a '+r.user.name.split(' ')[0]); go('/'); }catch(e){}
+          try{ const r=await api('auth.google',{credential:resp.credential}); await afterLogin(r); }catch(e){}
         }, ux_mode:'popup'});
         const w=Math.min(360, ($('#gbtn').offsetWidth||320));
         google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:w,locale:'it'});
@@ -527,7 +640,7 @@ function forgotSheet(){
     <form id="fg2"><label class="field"><span>Email del tuo account</span><input class="input" name="email" type="email" required value="${attr(($('#authF [name=email]')||{}).value||'')}"></label>
     <label class="field"><span>Codice ricevuto</span><input class="input" name="code" inputmode="numeric" maxlength="6" required></label>
     <label class="field"><span>Nuova password</span><input class="input" name="password" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn accent">Imposta e accedi</button></form>`);
-  $('#fg2',sh).onsubmit=async ev=>{ ev.preventDefault(); const d=formData(ev.target); await withBtn(ev.target.querySelector('button'),async()=>{ try{ const r=await api('auth.reset',d); setSession(r); closeSheet(); toast('Password aggiornata'); go('/'); }catch(e){} }); };
+  $('#fg2',sh).onsubmit=async ev=>{ ev.preventDefault(); const d=formData(ev.target); await withBtn(ev.target.querySelector('button'),async()=>{ try{ const r=await api('auth.reset',d); closeSheet(); await afterLogin(r); }catch(e){} }); };
 }
 
 /* =========================================================
@@ -630,26 +743,26 @@ function breakRow(b, delAttr){
     <div class="dur">${live?`<span data-since="${b.startAt}">${fMin(mins(b.startAt))}</span>`:fMin(mins(b.startAt,b.endAt))}</div>
     ${delAttr?`<button class="del" ${delAttr}="${b.id}" aria-label="Elimina">${I.trash}</button>`:''}</div>`;
 }
-function appLink(){ return (S.cfg&&S.cfg.appUrl) || location.href.split('#')[0]; }
-function inviteText(s,e){
-  const shift=shiftOf(s,e);
-  const L=[`Ciao ${s.name.split(' ')[0]}! 👋`, `Sei nello staff di *${e.name}*${e.client?' ('+e.client+')':''}.`, '',
-    `📅 ${fRange(e.dateStart,e.dateEnd)}`];
-  if(shift) L.push(`⏰ Turno ${shift}`);
-  if(e.location||e.address) L.push(`📍 ${[e.location,e.address].filter(Boolean).join(' — ')}`);
-  if(s.role) L.push(`👤 Ruolo: ${s.role}`);
-  if(e.breaks) L.push(`☕ Pause: ${e.breaks}`);
-  L.push('', `Accedi a Staff NOW${s.email?' con la tua email *'+s.email+'*':''} per segnare arrivo e pause, inviare foto e note:`, appLink(), '', 'A presto!');
-  return L.join('\n');
+function appLink(){ return (S.cfg&&S.cfg.appUrl) || location.href.split('#')[0].split('?')[0]; }
+function inviteCfg(){ return (S.ev&&S.ev.invite) || S.inviteCfg || {agency:'',invite:'',group:''}; }
+function personalLink(s){ const u=appLink(); return s&&s.inviteCode ? u+(u.includes('?')?'&':'?')+'inv='+encodeURIComponent(s.inviteCode) : u; }
+/* sostituisce le {variabili}; le righe con variabili tutte vuote vengono tolte */
+function fillTpl(tpl, vars){
+  return String(tpl||'').split('\n').map(line=>{
+    const keys=[...line.matchAll(/\{(\w+)\}/g)].map(m=>m[1]).filter(k=>k in vars);
+    if(keys.length && keys.every(k=>!String(vars[k]||'').trim())) return null;
+    return line.replace(/\{(\w+)\}/g,(m,k)=>k in vars ? String(vars[k]||'') : m);
+  }).filter(l=>l!==null).join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
-function groupText(e){
-  const L=[`📣 *${e.name}*${e.client?' · '+e.client:''}`, `📅 ${fRange(e.dateStart,e.dateEnd)}${e.timeStart?' · ⏰ '+e.timeStart+(e.timeEnd?'–'+e.timeEnd:''):''}`];
-  if(e.location||e.address) L.push(`📍 ${[e.location,e.address].filter(Boolean).join(' — ')}`);
-  if(e.breaks) L.push(`☕ Pause: ${e.breaks}`);
-  L.push('', 'Accedete a Staff NOW con la vostra email per segnare arrivo e pause:', appLink());
-  return L.join('\n');
+function inviteVars(s,e,cfg){
+  const loc=[e.location,e.address].filter(Boolean).join(' — ');
+  return { nome:(s.name||'').split(' ')[0], nome_completo:s.name||'', evento:e.name||'', date:fRange(e.dateStart,e.dateEnd),
+    turno:shiftOf(s,e), orario:e.timeStart?e.timeStart+(e.timeEnd?'–'+e.timeEnd:''):'', luogo:loc, ruolo:s.role||'', pause:e.breaks||'',
+    link:personalLink(s), link_app:appLink(), agenzia:(cfg||inviteCfg()).agency||'' };
 }
-function waLink(phone,text){ return waUrl(phone)+'?text='+encodeURIComponent(text); }
+function inviteText(s,e,cfg){ cfg=cfg||inviteCfg(); return fillTpl(cfg.invite, inviteVars(s,e,cfg)); }
+function groupText(e,cfg){ cfg=cfg||inviteCfg(); return fillTpl(cfg.group, inviteVars({name:'',role:''},e,cfg)); }
+function waLink(phone,text){ return 'https://api.whatsapp.com/send?phone='+waNum(phone)+'&text='+encodeURIComponent(text); }
 const permCI = e => e.selfCheckin!=='no';
 const permBR = e => e.selfBreaks==='si';
 const ST_LABEL={attesa:'Atteso',presente:'Presente',pausa:'In pausa',assente:'Assente',uscito:'Uscito'};
@@ -732,7 +845,9 @@ async function refreshEv(){ const d=await api('event.get',{id:S.ev.event.id},{si
 async function togglePresent(staffId){
   const s=S.ev.staff.find(x=>x.id===staffId), x=stateOf(s,S.evDate);
   if(x.st==='attesa'||x.st==='assente'){
-    try{ await api('att.set',{staffId,date:S.evDate,status:'presente'}); toast(s.name.split(' ')[0]+' presente ✓'); await refreshEv(); }catch(e){}
+    const btn=lastBtn, today=S.evDate===S.ev.today;
+    const ck=today ? await confirmShiftTime('in',s,S.ev.event,s.name) : Date.now(); if(!ck) return;
+    try{ await api('att.set',{staffId,date:S.evDate,status:'presente',clickAt:ck},{btn:btn&&btn.isConnected?btn:null}); toast(s.name.split(' ')[0]+' presente ✓'); await refreshEv(); }catch(e){}
   } else staffSheet(staffId);
 }
 async function toggleBreak(staffId){
@@ -785,7 +900,11 @@ function staffSheet(staffId){
     ${s.notes?`<p class="hint" style="margin-top:12px">Note: ${esc(s.notes)}</p>`:''}
   `);
   const reopen=async()=>{ await refreshEv(); staffSheet(staffId); };
-  $$('#stSeg button',sh).forEach(b=>b.onclick=async()=>{ try{ await api('att.set',{staffId,date,status:b.dataset.s}); toast('Stato: '+ST_LABEL[b.dataset.s]); await reopen(); }catch(e){} });
+  $$('#stSeg button',sh).forEach(b=>b.onclick=async()=>{
+    const k=b.dataset.s; let ck=Date.now();
+    if(date===d.today && k==='presente' && !(x.a&&x.a.arrivalAt)){ ck=await confirmShiftTime('in',s,e,s.name); if(!ck) return staffSheet(staffId); }
+    if(date===d.today && k==='uscito' && !(x.a&&x.a.exitAt)){ ck=await confirmShiftTime('out',s,e,s.name); if(!ck) return staffSheet(staffId); }
+    try{ await api('att.set',{staffId,date,status:k,clickAt:ck}); toast('Stato: '+ST_LABEL[k]); await reopen(); }catch(e){} });
   $('#arrT',sh).onchange=async ev=>{ if(!ev.target.value) return; try{ await api('att.set',{staffId,date,arrivalTime:ev.target.value}); toast('Arrivo aggiornato'); await reopen(); }catch(e){} };
   $('#exiT',sh).onchange=async ev=>{ try{ await api('att.set',{staffId,date,exitTime:ev.target.value}); toast(ev.target.value?'Uscita registrata':'Uscita rimossa'); await reopen(); }catch(e){} };
   const brT=$('#brT',sh); if(brT) brT.onclick=()=>toggleBreak(staffId);
@@ -817,7 +936,7 @@ function tabStaff(){
     <div class="list">${d.staff.map(s=>`<div class="row">
       <div class="av">${initials(s.name)}</div>
       <div class="row-main" onclick="staffForm('${s.id}')"><b>${esc(s.name)}</b><span>${esc([s.role,shiftOf(s,e)].filter(Boolean).join(' · ')||'—')}</span>
-        <span class="meta">${s.phone?(s.invitedAt?`<span class="badge b-ok">Invitato</span>`:`<span class="badge b-wait">Da invitare</span>`):`<span class="badge b-warn">Senza telefono</span>`} ${s.email?'':`<span class="badge b-warn">Senza email</span>`} ${s.phone?esc(s.phone):''}</span></div>
+        <span class="meta">${s.linked?`<span class="badge b-ok">Collegato all'app</span>`:s.phone?(s.invitedAt?`<span class="badge b-wait">Invitato</span>`:`<span class="badge b-warn">Da invitare</span>`):`<span class="badge b-warn">Senza telefono</span>`} ${s.phone?esc(s.phone):''}</span></div>
       <div class="row-act"><button class="act" onclick="staffForm('${s.id}')" aria-label="Modifica">${I.edit}</button></div>
     </div>`).join('')||`<div class="empty">${I.users}<b>Nessun nominativo</b>Aggiungi lo staff uno alla volta o incolla una lista.</div>`}</div>
     ${e.notes?`<div class="section-t"><h2>Briefing</h2></div><div class="card" style="white-space:pre-wrap">${esc(e.notes)}</div>`:''}`;
@@ -832,8 +951,9 @@ function staffForm(id){
       <label class="field"><span>Nome e cognome *</span><input class="input" name="name" required value="${attr(s.name)}"></label>
       <label class="field"><span>Ruolo</span><input class="input" name="role" value="${attr(s.role)}" placeholder="es. Hostess accoglienza, Promoter, Team leader" list="roles"></label>
       <datalist id="roles">${[...new Set(S.ev.staff.map(x=>x.role).filter(Boolean).concat(['Hostess','Steward','Promoter','Team leader','Hostess accoglienza','Guardaroba']))].map(r=>`<option value="${attr(r)}">`).join('')}</datalist>
-      <label class="field"><span>Email (per l'accesso all'app)</span><input class="input" name="email" type="email" inputmode="email" value="${attr(s.email)}"></label>
-      <label class="field"><span>Telefono</span><input class="input" name="phone" type="tel" value="${attr(s.phone)}"></label>
+      <label class="field"><span>Telefono WhatsApp</span><input class="input" name="phone" type="tel" value="${attr(s.phone)}"></label>
+      <label class="field"><span>Email (facoltativa)</span><input class="input" name="email" type="email" inputmode="email" value="${attr(s.email)}"></label>
+      <p class="hint">Basta il telefono: l'invito WhatsApp contiene un link personale che collega la persona al suo account, qualunque email usi.</p>
       <div class="row2"><label class="field"><span>Turno dalle</span><input class="input" type="time" name="timeStart" value="${attr(s.timeStart)}" placeholder="${attr(e.timeStart)}"></label>
       <label class="field"><span>alle</span><input class="input" type="time" name="timeEnd" value="${attr(s.timeEnd)}"></label></div>
       <p class="hint">Lascia vuoto per usare l'orario dell'evento${e.timeStart?' ('+e.timeStart+(e.timeEnd?'–'+e.timeEnd:'')+')':''}.</p>
@@ -881,13 +1001,14 @@ function inviteSheet(){
   const e=S.ev.event, list=S.ev.staff.slice().sort((a,b)=>(!!a.invitedAt-!!b.invitedAt)||a.name.localeCompare(b.name));
   const todo=list.filter(x=>x.phone&&!x.invitedAt).length;
   const sh=openSheet(`<h3>Invita lo staff su WhatsApp</h3>
-    <p class="sub">Tocca <b>Invia</b>: si apre WhatsApp con il messaggio già pronto, con i dettagli dell'evento e il link all'app. ${todo?`<b>${todo}</b> da invitare.`:'Tutti invitati.'}</p>
+    <p class="sub">Tocca <b>Invia</b>: si apre WhatsApp con il messaggio già pronto e il <b>link personale</b> di ogni persona, che la collega al suo account. ${todo?`<b>${todo}</b> da invitare.`:'Tutti invitati.'} <a class="link" href="#/invite" onclick="closeSheet(true)">Personalizza il testo</a></p>
     <div class="list" style="gap:6px;margin-bottom:14px">${list.map(s=>`<div class="row" style="padding:10px 12px">
       <div class="av" style="width:38px;height:38px">${initials(s.name)}</div>
-      <div class="row-main" style="cursor:default"><b>${esc(s.name)}</b><span>${s.phone?esc(s.phone):'Nessun telefono'}${s.invitedAt?' · invitato':''}</span></div>
+      <div class="row-main" style="cursor:default"><b>${esc(s.name)}</b><span>${s.phone?esc(s.phone):'Nessun telefono'}${s.linked?' · collegato':s.invitedAt?' · invitato':''}</span></div>
       ${s.phone?`<a class="btn sm ${s.invitedAt?'ghost':''}" style="${s.invitedAt?'':'background:#25d366'}" target="_blank" rel="noopener" data-inv="${s.id}" href="${attr(waLink(s.phone,inviteText(s,e)))}">${I.wa}${s.invitedAt?'Reinvia':'Invia'}</a>`:`<button class="btn sm ghost" data-edit="${s.id}">Aggiungi tel.</button>`}
     </div>`).join('')}</div>
-    <button class="btn ghost" id="grpCopy">Copia messaggio per un gruppo WhatsApp</button>`);
+    <button class="btn ghost" id="grpCopy">Copia messaggio per un gruppo WhatsApp</button>
+    <p class="hint" style="margin-top:8px">Il messaggio di gruppo non contiene link personali: per collegare ogni persona all'app usa l'invito singolo.</p>`);
   $$('[data-inv]',sh).forEach(a=>a.addEventListener('click',()=>{ const id=a.dataset.inv; a.innerHTML=I.check+'Inviato'; a.classList.add('ghost'); a.style.background='';
     api('staff.invite',{ids:[id]},{silent:1,quiet:1}).then(()=>refreshEv()).catch(()=>{}); }));
   $$('[data-edit]',sh).forEach(b=>b.onclick=()=>staffForm(b.dataset.edit));
@@ -1017,6 +1138,39 @@ async function resetCodeSheet(id){
 /* =========================================================
    ADMIN — RICHIESTE DAL SITO
    ========================================================= */
+/* =========================================================
+   ADMIN — INVITO WHATSAPP (testi personalizzabili)
+   ========================================================= */
+const INV_VARS=[['nome','Nome'],['nome_completo','Nome e cognome'],['evento','Evento'],['date','Date'],['turno','Turno'],['orario','Orario evento'],['luogo','Luogo'],['ruolo','Ruolo'],['pause','Pause'],['link','Link personale'],['agenzia','Firma agenzia']];
+const INV_SAMPLE={s:{name:'Giulia Rossi',role:'Hostess accoglienza',timeStart:'',timeEnd:'',inviteCode:'esempio'},
+  e:{name:'Lancio Nuova Collezione',dateStart:'2026-12-05',dateEnd:'2026-12-06',timeStart:'09:00',timeEnd:'18:00',location:'Fiera del Levante, Pad. 9',address:'Bari',breaks:'13:00–13:45 pranzo'}};
+async function viewInviteSettings(){
+  shell({title:'Invito WhatsApp', sub:'Testo dei messaggi allo staff', tab:'invite', body:spinner});
+  let c; try{ c=await api('invite.settings'); S.inviteCfg=c; }catch(e){ $('#main').innerHTML='<div class="empty">Impossibile caricare le impostazioni</div>'; return; }
+  const chips=id=>`<div class="inv-vars">${INV_VARS.filter(([k])=>id==='iT'||k!=='link'&&k!=='nome'&&k!=='nome_completo'&&k!=='ruolo'&&k!=='turno').map(([k,l])=>`<button type="button" data-ins="${id}" data-v="{${k}}" title="${attr(l)}">{${k}}</button>`).join('')}</div>`;
+  $('#main').innerHTML=`<div class="grid two" style="align-items:start">
+    <form class="card" id="invF">
+      <label class="field"><span>Firma (nome dell'agenzia mittente)</span><input class="input" name="agency" required value="${attr(c.agency)}"></label>
+      <label class="field" style="margin-bottom:0"><span>Messaggio personale (invito singolo)</span><textarea class="input" id="iT" name="invite" style="min-height:300px">${esc(c.invite)}</textarea></label>
+      ${chips('iT')}
+      <p class="hint">Tocca una variabile per inserirla. <b>{link}</b> è obbligatorio: è il link personale che collega la persona al suo account. Le righe con variabili vuote (es. ruolo non indicato) vengono tolte da sole. Il nome del cliente non viene mai mostrato.</p>
+      <label class="field" style="margin:14px 0 0"><span>Messaggio per i gruppi WhatsApp</span><textarea class="input" id="gT" name="group" style="min-height:180px">${esc(c.group)}</textarea></label>
+      ${chips('gT')}
+      <div class="btns" style="margin-top:14px"><button class="btn ghost" type="button" id="invRst">Ripristina testi predefiniti</button><button class="btn accent" type="submit">Salva</button></div>
+    </form>
+    <div><div class="section-t" style="margin-top:0"><h2>Anteprima invito</h2><span>esempio</span></div><div class="wa-prev" id="pvI"></div>
+      <div class="section-t"><h2>Anteprima gruppo</h2></div><div class="wa-prev" id="pvG"></div></div>
+  </div>`;
+  const f=$('#invF');
+  const prev=()=>{ const cfg={agency:f.agency.value,invite:f.invite.value,group:f.group.value,appUrl:c.appUrl};
+    $('#pvI').textContent=inviteText(INV_SAMPLE.s,INV_SAMPLE.e,cfg); $('#pvG').textContent=groupText(INV_SAMPLE.e,cfg); };
+  [f.agency,f.invite,f.group].forEach(x=>x.oninput=prev); prev();
+  $$('[data-ins]').forEach(b=>b.onclick=()=>{ const t=$('#'+b.dataset.ins), v=b.dataset.v, a=t.selectionStart??t.value.length, z=t.selectionEnd??a;
+    t.value=t.value.slice(0,a)+v+t.value.slice(z); t.focus(); t.setSelectionRange(a+v.length,a+v.length); prev(); });
+  $('#invRst').onclick=()=>{ f.invite.value=c.defaults.invite; f.group.value=c.defaults.group; prev(); toast('Testi predefiniti ripristinati: premi Salva per confermare'); };
+  f.onsubmit=async ev=>{ ev.preventDefault(); const d=formData(f); await withBtn(f.querySelector('[type=submit]'),async()=>{ try{ const r=await api('invite.settings.save',d); S.inviteCfg=r; c=r; if(S.ev) S.ev.invite=r; toast('Testi salvati'); }catch(e){} }); };
+}
+
 async function viewLeads(){
   shell({title:'Richieste', sub:'Contatti arrivati dal sito', tab:'leads', body:spinner,
     right:`<button class="icon-btn" onclick="viewLeads()" aria-label="Aggiorna">${I.refresh}</button>`});
@@ -1160,13 +1314,17 @@ function renderMyEvent(){
     ${d.notes.length?`<div class="section-t"><h2>Note inviate</h2></div><div class="list">${d.notes.map(n=>`<div class="note ${n.kind}"><div class="note-h"><span>${fDay(n.createdAt.slice(0,10))} ${hm(n.createdAt)}</span>${n.kind==='segnalazione'?'<span class="badge b-bad">Urgente</span>':''}</div><p>${esc(n.text)}</p></div>`).join('')}</div>`:''}
     </div></div>`});
 
-  const ci=$('#ciBtn'); if(ci) ci.onclick=()=>withBtn(ci,async()=>{
+  const ci=$('#ciBtn'); if(ci) ci.onclick=async()=>{ const ck=await confirmShiftTime('in',s,e); if(!ck) return; withBtn(ci,async()=>{
     ci.querySelector('small').textContent='Registrazione in corso…';
     const pos=await getPos();
-    try{ await api('my.checkin',Object.assign({staffId:s.id},pos||{})); toast('Arrivo registrato ✓'); if(navigator.vibrate) navigator.vibrate(60); await loadMyEvent(s.id); }catch(e){ ci.querySelector('small').textContent='Riprova'; }
-  });
+    try{ await api('my.checkin',Object.assign({staffId:s.id,clickAt:ck},pos||{})); toast('Arrivo registrato ✓'); if(navigator.vibrate) navigator.vibrate(60); await loadMyEvent(s.id); }catch(e){ ci.querySelector('small').textContent='Riprova'; }
+  }); };
   const bs=$('#brSelf'); if(bs) bs.onclick=()=>withBtn(bs,async()=>{ try{ const r=await api('my.break',{staffId:s.id}); toast(r.running?'Pausa iniziata alle '+hm(r.break.startAt):'Pausa '+hm(r.break.startAt)+' → '+hm(r.break.endAt)+' ('+fMin(mins(r.break.startAt,r.break.endAt))+')'); if(navigator.vibrate) navigator.vibrate(40); await loadMyEvent(s.id); }catch(e){} });
-  const co=$('#coBtn'); if(co) co.onclick=async()=>{ if(!await confirmSheet('Terminare il turno?','Verrà registrata la fine turno alle '+nowHM()+'. L\'orario non sarà più modificabile dall\'app.','Fine turno',false)) return; try{ await api('my.checkout',{staffId:s.id}); toast('Turno concluso, grazie!'); await loadMyEvent(s.id); }catch(e){} };
+  const co=$('#coBtn'); if(co) co.onclick=async()=>{
+    let ck;
+    if(offShift('out',s,e)){ ck=await confirmShiftTime('out',s,e); if(!ck) return; }
+    else { ck=Date.now(); if(!await confirmSheet('Terminare il turno?','Verrà registrata la fine turno alle '+nowHM()+'. L\'orario non sarà più modificabile dall\'app.','Fine turno',false)) return; }
+    await withBtn(co,async()=>{ try{ await api('my.checkout',{staffId:s.id,clickAt:ck}); toast('Turno concluso, grazie!'); await loadMyEvent(s.id); }catch(e){} }); };
   $('#myUp').onchange=ev=>uploadFiles(ev.target.files,{eventId:e.id},()=>loadMyEvent(s.id));
   let kind='nota';
   $$('#nk button').forEach(b=>b.onclick=()=>{ kind=b.dataset.k; $$('#nk button').forEach(x=>x.classList.toggle('on',x===b)); });
@@ -1190,6 +1348,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && S.ev &
   if(S.token){
     try{ const r=await api('auth.me',{}, {silent:1,quiet:1}); S.user=r.user; store.set('sc_user',JSON.stringify(r.user)); }
     catch(e){ if(!S.user){ S.token=null; } }
+    if(S.token && S.user) await claimInvite();
   }
   route();
 })();
