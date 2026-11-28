@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StaffNOW · Simula agenzia e hostess</title>
+<link rel="icon" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f5f2ee;color:#14213d;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px;padding:14px 22px;flex-wrap:wrap}
+.wm{font-weight:700;font-size:22px;color:#14213d;text-decoration:none;letter-spacing:-.02em}.wm b{color:#ff5a36;font-weight:800}
+.tip{flex:1;min-width:260px;font-size:14px;color:#5b6477;line-height:1.45}
+.tip b{color:#14213d}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:#14213d;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+button:active{transform:translateY(2px);box-shadow:none}
+.wrap{flex:1;display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:4px 22px 22px;min-height:0}
+.pane{display:flex;flex-direction:column;align-items:center;gap:8px}
+.lab{font-weight:800;font-size:15px;letter-spacing:.04em;color:#ff5a36}
+.lab span{color:#8a92a3;font-weight:600;letter-spacing:0}
+.phone{width:410px;height:min(860px,calc(100vh - 120px));min-height:560px;background:#14213d;border-radius:46px;padding:11px;box-shadow:0 24px 60px rgba(20,33,61,.25)}
+iframe{width:100%;height:100%;border:0;border-radius:36px;background:#fff;display:block}
+@media (max-width:900px){.wrap{flex-direction:column;align-items:center}.phone{width:min(410px,94vw);height:780px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="wm" href="/">Staff<b>NOW</b></a>
+  <div class="tip">Due telefoni collegati agli stessi dati: quello che fai a sinistra compare a destra, e viceversa. Per assegnare l'evento alla hostess aggiungila allo staff con l'email <b>sara@demo.it</b>. La posizione è simulata.</div>
+  <button id="reset">Ricomincia da zero</button>
+</header>
+<div class="wrap">
+  <div class="pane"><div class="lab">AGENZIA <span>· admin</span></div><div class="phone"><iframe id="fa" title="Agenzia"></iframe></div></div>
+  <div class="pane"><div class="lab">HOSTESS <span>· Sara Neri</span></div><div class="phone"><iframe id="fb" title="Hostess"></iframe></div></div>
+</div>
+<script>
+const fa=document.getElementById('fa'), fb=document.getElementById('fb');
+function start(){
+  fa.onload=()=>{ fa.onload=null; setTimeout(()=>{ fb.src='app.html?slot=B&t='+Date.now(); },900); };
+  fa.src='app.html?slot=A&t='+Date.now();
+}
+document.getElementById('reset').onclick=()=>{
+  if(!confirm('Cancellare tutto quello che hai fatto e ripartire dai dati iniziali?')) return;
+  try{ ['staffcall_demo_db_v2','staffcall_demo_files_v2','A_sc_token','A_sc_user','B_sc_token','B_sc_user'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  fb.src='about:blank'; start();
+};
+start();
+</script>
+</body>
+</html>
