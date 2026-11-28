@@ -2954,6 +2954,7 @@ body:has(.auth) .demo-pill{display:none}
   // export: i download sono bloccati nell'anteprima
   downloadCsv=function(){ toast('Nella demo il download è bloccato: usa "Copia negli appunti"',1); };
   getPos=()=>Promise.resolve({lat:41.13505+Math.random()*0.0004,lng:16.84365+Math.random()*0.0004}); // demo: posizione simulata vicino alla location
+  geoPerm=async()=>'granted'; // demo: posizione sempre disponibile
   window.__H='/';
   if(!S.token) route();
 }
