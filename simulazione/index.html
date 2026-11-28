@@ -43,7 +43,7 @@ function start(){
 }
 document.getElementById('reset').onclick=()=>{
   if(!confirm('Cancellare tutto quello che hai fatto e ripartire dai dati iniziali?')) return;
-  try{ ['staffcall_demo_db_v2','staffcall_demo_files_v2','A_sc_token','A_sc_user','B_sc_token','B_sc_user'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  try{ ['staffnow_sim_db_v1','staffnow_sim_files_v1','A_sc_token','A_sc_user','B_sc_token','B_sc_user'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
   fb.src='about:blank'; start();
 };
 start();

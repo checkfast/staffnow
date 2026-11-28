@@ -368,7 +368,7 @@ input[type=date].input::-webkit-date-and-time-value,input[type=time].input::-web
 /* ===== DEMO: backend Apps Script reale eseguito nel browser con servizi Google simulati ===== */
 window.DEMO = (function(){
   const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-  const DBK='staffcall_demo_db_v2', FK='staffcall_demo_files_v2';
+  const DBK='staffnow_sim_db_v1', FK='staffnow_sim_files_v1';
   let store={}; try{store=JSON.parse(LS.get(DBK)||'{}')}catch(e){store={}}
   let files={}; try{files=JSON.parse(LS.get(FK)||'{}')}catch(e){files={}}
   const mails=[];
@@ -2966,7 +2966,7 @@ body:has(.auth) .demo-pill{display:none}
 @media (min-width:900px){.main{padding-bottom:40px!important}.fab{bottom:24px!important}}</style>
 <script>
 {
-  const DBK='staffcall_demo_db_v2'; let t=null;
+  const DBK='staffnow_sim_db_v1'; let t=null;
   window.addEventListener('storage',ev=>{
     if(ev.key!==DBK) return; clearTimeout(t);
     t=setTimeout(()=>{
